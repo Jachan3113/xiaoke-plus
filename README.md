@@ -1,5 +1,8 @@
 # xiaoke-plus · 小克背景管理
 
+*Custom background / wallpaper / theme for the **Claude desktop app** (Claude Code tab, Windows): a Claude Code mod
+(plugin) with a picture manager, plus an image-to-SVG converter that turns your own pictures into vector backdrops.*
+
 **用官方 mod 介面，把你自己的圖換成 Claude 桌面版 Code 分頁的背景。**
 不改 app 檔案、不擷取畫面；Claude 更新後照常可用。
 
