@@ -12,7 +12,7 @@ export const KEY = {
   interval: 'interval',
   fit: 'fit',
   align: 'align',
-  bar: 'bar', // false = 隱藏輸入框上方的按鈕列
+  bar: 'bar', // true = 顯示輸入框上方的按鈕列（預設不顯示）
 } as const
 
 export const AUTO = 'auto'

@@ -19,7 +19,7 @@
 1. **mod `xiaoke-plus`**（核心：介面式管理）
    - `/xiaoke` 開背景視窗：我的圖／內建主題／設定／說明，縮圖卡片點一下就換。
    - 輪播（自己的圖、內建、混合），可依時段（清晨、白天、黃昏、晚上、深夜）挑圖。
-   - 輸入框上方一列按鈕：開視窗、左移、右移、歸位；每張圖記住自己的位置。
+   - 輸入框上方一列按鈕（預設關，在設定分頁打開）：開視窗、左移、右移、歸位；每張圖記住自己的位置。
    - 逐段文字底色，圖再花也看得清楚；圖帶配色時，整個 Code 介面一起換色。
    - **收任何純向量 SVG**：工作室轉的、官方範例、社群做的、自己畫的；含 CSS／SMIL 動畫的會動。
 2. **小克工作室**（其次：SVG 製作器，本機網頁 app）
@@ -120,7 +120,7 @@ way to do it. Not limited to anime: flat colours, prints, posters and clean phot
 **Two parts.**
 
 1. **The `xiaoke-plus` mod** (the core): `/xiaoke` opens a picture pane with thumbnails (mine / built-in / settings /
-   help); rotation by time slot; move buttons above the prompt; text boxes under each message; interface colours taken
+   help); rotation by time slot; move buttons above the prompt (off by default, turned on in Settings); text boxes under each message; interface colours taken
    from the picture. It shows **any pure-vector SVG**: from the studio, official examples, the community or your own
    hand. CSS and SMIL animation plays.
 2. **Xiaoke Studio** (a local web app that makes SVGs): add, crop, mark face and mouth, line art, convert, save and

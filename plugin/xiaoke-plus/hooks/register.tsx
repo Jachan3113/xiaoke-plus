@@ -281,7 +281,7 @@ export const register: Register = on => {
 
   // 輸入框上方那一列：背景視窗關掉了也能再開；移動放這裡才不會被右邊的視窗擋住。
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if ((e.props as { hasSurvey?: boolean }).hasSurvey === true || (await $.store.get(KEY.bar)) === false) return next(e)
+    if ((e.props as { hasSurvey?: boolean }).hasSurvey === true || (await $.store.get(KEY.bar)) !== true) return next(e)
     const { Box, Button } = $.ui.resolve(e) as any
     return (
       <Box flexDirection="row" gap={1}>

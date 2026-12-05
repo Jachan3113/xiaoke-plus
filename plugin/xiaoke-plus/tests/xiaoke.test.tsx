@@ -148,8 +148,12 @@ test('commands answer', async ($, on) => {
   await run('night')
   await run('move -40')
   expect(store.get('move:night')).toBe(-40)
-  // 輸入框上方的按鈕
-  const bar = await $.ui.mount({ component: 'AbovePrompt', plugin: 'xiaoke-plus', requestId: 'above', surface: 'desktop', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 80, scroll: { offset: 0, bodyRows: 10 } } } as any)
+  // 輸入框上方的按鈕：預設不顯示，設定裡打開後才有
+  const off = await $.ui.mount({ component: 'AbovePrompt', plugin: 'xiaoke-plus', requestId: 'above', surface: 'desktop', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 80, scroll: { offset: 0, bodyRows: 10 } } } as any).catch(() => undefined)
+  expect(off === undefined ? undefined : await off.find({ key: 'bar:left' })).toBeUndefined()
+  if (off !== undefined) await off.unmount()
+  store.set('bar', true)
+  const bar =await $.ui.mount({ component: 'AbovePrompt', plugin: 'xiaoke-plus', requestId: 'above', surface: 'desktop', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 80, scroll: { offset: 0, bodyRows: 10 } } } as any)
   await bar.press({ key: 'bar:right' })
   expect(store.get('move:night')).toBe(20)
   await bar.press({ key: 'bar:reset' })

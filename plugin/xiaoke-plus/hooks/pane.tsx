@@ -174,7 +174,7 @@ export async function renderPane($: EngineInterface, e: any) {
     )
   } else {
     const tz = await get(KEY.tz)
-    const barValue = (await get(KEY.bar)) === false ? 'off' : 'on'
+    const barValue = (await get(KEY.bar)) === true ? 'on' : 'off'
     const tzValue = typeof tz === 'number' ? String(tz) : 'auto'
     const tzOpts: Array<[string, string]> = [['auto', '跟系統'], ...[-480, -300, 0, 60, 330, 480, 540, 600].map(m => [String(m), `UTC${m >= 0 ? '+' : '-'}${Math.abs(m) / 60}`] as [string, string])]
     body = (
