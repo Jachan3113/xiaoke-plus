@@ -33,4 +33,4 @@ Not yet tested from a clean machine.
 - Artwork in xiaoke-look is non-commercial; the code is MIT. `tools\lineart_trace.py` is from xiaoke-look (MIT).
 
 ## Remove
-`claude plugin uninstall xiaoke-plus@claude-skins`, then `claude plugin marketplace remove claude-skins`.
+`claude plugin uninstall xiaoke-plus@xiaoke-plus`, then `claude plugin marketplace remove xiaoke-plus`.

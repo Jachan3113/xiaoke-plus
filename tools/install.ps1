@@ -54,10 +54,13 @@ Set-Content -Path (Join-Path $plugin "xiaoke-plus\python.txt") -Value $py -Encod
 New-Item -ItemType Directory -Force (Join-Path $root "code\done") | Out-Null
 
 Write-Host "3/5 安裝 mod"
+# 舊版用的清單名稱叫 claude-skins：先拿掉，不然會裝成兩份
+cmd /c "`"$claude`" plugin uninstall xiaoke-plus@claude-skins >nul 2>&1"
+cmd /c "`"$claude`" plugin marketplace remove claude-skins >nul 2>&1"
 cmd /c "`"$claude`" plugin marketplace add `"$plugin`" >nul 2>&1"   # 已經加過會回錯誤，不用管
-& $claude plugin install xiaoke-plus@claude-skins
+& $claude plugin install xiaoke-plus@xiaoke-plus
 if ($LASTEXITCODE -ne 0) { throw "mod 安裝失敗。" }
-foreach ($other in "xiaoke-look@xiaoke-look", "theme-examples@anthropic-plugin-directory", "skin-folder@claude-skins") {
+foreach ($other in "xiaoke-look@xiaoke-look", "theme-examples@anthropic-plugin-directory") {
     cmd /c "`"$claude`" plugin disable $other >nul 2>&1"   # 會搶同一個背景的外掛
 }
 

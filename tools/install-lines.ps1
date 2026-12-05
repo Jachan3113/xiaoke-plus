@@ -4,8 +4,8 @@ param([string]$Python = "python", [string]$ModelUrl = "")
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"   # Windows PowerShell 的進度列會讓下載慢很多
-# 發佈時把模型檔放到網路上（例如 GitHub Release），網址填在這裡；.zip 或 .onnx 都可以。
-if (-not $ModelUrl) { $ModelUrl = "" }
+# 模型檔放在另一個 repo（不讓主 repo 每次下載都背 86 MB）；.zip 或 .onnx 都可以。
+if (-not $ModelUrl) { $ModelUrl = "https://github.com/Jachan3113/xiaoke-plus-model/raw/main/mle_fp16.onnx" }
 $ModelSha256 = "5a357eb941d657557b66d58374177547bb7c85881177d859cf81671587797c44"   # mle_fp16.onnx
 
 $root = Split-Path -Parent $PSScriptRoot

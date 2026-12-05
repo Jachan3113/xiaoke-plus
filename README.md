@@ -42,7 +42,7 @@
    選項：`-NoLines`（不裝線稿）、`-NoShortcut`、`-Check`（只檢查，不改任何東西）。
 3. **完全關掉 Claude 再開**，開一個 Code 工作階段，打 `/xiaoke`。
 
-移除：`claude plugin uninstall xiaoke-plus@claude-skins`，再 `claude plugin marketplace remove claude-skins`。
+移除：`claude plugin uninstall xiaoke-plus@xiaoke-plus`，再 `claude plugin marketplace remove xiaoke-plus`。
 
 ### 沒裝線稿模型會怎樣
 

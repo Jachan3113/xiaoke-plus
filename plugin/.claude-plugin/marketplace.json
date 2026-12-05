@@ -1,9 +1,9 @@
 {
-  "name": "claude-skins",
+  "name": "xiaoke-plus",
   "owner": {
     "name": "Jachan3113"
   },
-  "description": "Local Code tab background plugins",
+  "description": "Code tab background manager for the Claude desktop app",
   "plugins": [
     {
       "name": "xiaoke-plus",
