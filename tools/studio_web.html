@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小克工作室</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1f1c19">
+<style>
+:root{
+  --bg:#f4f1ec;--panel:#fbfaf7;--card:#ffffff;--ink:#26211d;--ink2:#5d554e;--mute:#8d847b;--line:#e4ded6;--line2:#d6cec4;
+  --acc:#c4613f;--acc2:#a94f31;--accbg:#f8e9e2;--ok:#4f8a4c;--warn:#c58a1c;--bad:#b9442f;
+  --stage:#e9e4dc;--shadow:0 1px 2px rgba(40,30,20,.06),0 4px 14px rgba(40,30,20,.06);
+  --r:10px;--font:"Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+}
+:root[data-theme=dark]{
+  --bg:#1b1917;--panel:#211f1c;--card:#292622;--ink:#efe9e2;--ink2:#c9c0b6;--mute:#958c82;--line:#35312c;--line2:#443f39;
+  --acc:#e08660;--acc2:#f0a07c;--accbg:#3b2a22;--ok:#7fba78;--warn:#e2b056;--bad:#ea7a64;--stage:#151311;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#1b1917;--panel:#211f1c;--card:#292622;--ink:#efe9e2;--ink2:#c9c0b6;--mute:#958c82;--line:#35312c;--line2:#443f39;
+  --acc:#e08660;--acc2:#f0a07c;--accbg:#3b2a22;--ok:#7fba78;--warn:#e2b056;--bad:#ea7a64;--stage:#151311;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 var(--font);overflow:hidden;
+  display:grid;grid-template-rows:50px 1fr;grid-template-columns:268px minmax(0,1fr) 352px;grid-template-areas:"top top top" "lib stage insp"}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--card);border-radius:7px;padding:5px 11px;transition:background .12s,border-color .12s}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--line2)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri:hover{background:var(--acc2);border-color:var(--acc2)}
+button.ghost{background:transparent;border-color:transparent}
+button.ghost:hover{background:var(--accbg);border-color:transparent}
+button.link{background:none;border:none;padding:2px 4px;color:var(--ink2);text-decoration:underline dotted;text-underline-offset:3px}
+button.danger:hover{border-color:var(--bad);color:var(--bad)}
+input[type=number],input[type=text],select{background:var(--card);border:1px solid var(--line2);border-radius:6px;padding:4px 7px;min-width:0}
+input[type=number]{width:78px}
+input[type=color]{width:30px;height:26px;padding:0 2px;border:1px solid var(--line2);border-radius:6px;background:var(--card);cursor:pointer}
+input[type=range]{accent-color:var(--acc);width:100%}
+input[type=checkbox]{accent-color:var(--acc);width:15px;height:15px}
+.mute{color:var(--mute)}.small{font-size:12px}
+kbd{font:11px var(--font);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--ink2)}
+
+/* ---------- top ---------- */
+.top{grid-area:top;display:flex;align-items:center;gap:18px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;letter-spacing:.5px;min-width:240px}
+.brand img{width:26px;height:26px}
+.steps{display:flex;gap:4px;flex:1;justify-content:center}
+.step{display:flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;color:var(--mute);font-size:12px;border:1px solid transparent}
+.step i{font-style:normal;width:18px;height:18px;border-radius:99px;display:grid;place-items:center;font-size:11px;background:var(--line);color:var(--ink2)}
+.step.done i{background:var(--ok);color:#fff}
+.step.now{color:var(--ink);border-color:var(--line2);background:var(--card)}
+.step.now i{background:var(--acc);color:#fff}
+.conn{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--mute);flex:none}
+.conn.on .dot{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+
+/* ---------- library ---------- */
+.lib{grid-area:lib;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.lib .head{padding:12px 12px 8px;display:flex;flex-direction:column;gap:9px}
+.wide{width:100%;padding:8px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;padding:2px;background:var(--bg);gap:2px}
+.seg button{border:none;background:transparent;padding:4px 12px;border-radius:6px;color:var(--ink2)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+.seg.full{display:flex}.seg.full button{flex:1}
+.list{flex:1;overflow:auto;padding:4px 8px 12px}
+.item{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:7px;border-radius:9px;cursor:pointer;border:1px solid transparent;align-items:center;position:relative}
+.item:hover{background:var(--card);border-color:var(--line)}
+.item.sel{background:var(--accbg);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.item .th{width:62px;height:62px;border-radius:7px;object-fit:cover;background:var(--stage);display:block}
+.item.svg .th{object-fit:contain}
+.item .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .meta{font-size:11.5px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{font-size:11px;padding:0 7px;border-radius:99px;background:var(--line);color:var(--ink2);white-space:nowrap}
+.chip.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.chip.acc{background:var(--accbg);color:var(--acc)}
+.item .acts{grid-column:1/-1;display:none;gap:5px;flex-wrap:wrap}
+.item.sel .acts,.item:hover .acts{display:flex}
+.item .acts button{padding:3px 9px;font-size:12px}
+.libfoot{border-top:1px solid var(--line);padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap}
+.emptylib{color:var(--mute);text-align:center;padding:30px 10px;line-height:1.8}
+
+/* ---------- stage ---------- */
+.stage{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0}
+.stagebar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tools{display:none;gap:6px;align-items:center;flex-wrap:wrap}
+.tools.on{display:flex}
+.tools label{display:inline-flex;gap:5px;align-items:center;color:var(--ink2);font-size:12px}
+.wrap{flex:1;position:relative;background:var(--stage);overflow:hidden;min-height:0}
+.wrap>*{position:absolute}
+#cmp,#lay{left:50%;top:50%;transform:translate(-50%,-50%);border-radius:4px;box-shadow:var(--shadow)}
+#cmp{cursor:crosshair}
+#lay{outline:none}
+.wrap.pan,.wrap.pan *{cursor:grab!important}
+#linesView{inset:0;overflow:hidden;cursor:grab;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center;padding:20px}
+#linesView img{max-width:100%;max-height:100%;background:#fff;border-radius:4px;box-shadow:var(--shadow)}
+#resultView{inset:0;overflow:hidden;cursor:grab}
+#resultView .frame{position:absolute;left:50%;top:50%;transform-origin:0 0;box-shadow:var(--shadow);overflow:hidden;background:#888}
+#resultView .frame img{position:absolute;top:0}
+.mk{position:absolute;inset:0;font:14px/1.6 var(--font);pointer-events:none;text-align:left}
+.mk-side{position:absolute;left:0;top:0;bottom:0;padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.mk-row{padding:6px 12px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-sec{font-size:12.5px;padding:14px 12px 4px}
+.mk-user{margin-top:auto;padding:8px 12px;display:flex;align-items:center;gap:8px}.mk-user span{width:22px;height:22px;border-radius:99px;display:inline-block}
+.mk-right{position:absolute;right:0;top:0;bottom:0}
+.mk-top{position:absolute;top:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 22px;font-size:15px}
+.mk-icons{margin-left:auto;letter-spacing:2px}
+.mk-col{position:absolute;top:0;bottom:0;display:flex;flex-direction:column}
+.mk-msg{flex:1;overflow:hidden;padding:70px 28px 10px;display:flex;flex-direction:column;gap:2px;justify-content:flex-end}
+.mk-msg p{margin:0 0 8px;font-size:15px}
+.mk-bubble{align-self:flex-end;padding:9px 16px;border-radius:14px;margin:18px 0 14px;font-size:15px;max-width:70%}
+.mk-composer{margin:0 18px 6px;height:52px;border-radius:14px;display:flex;align-items:center;padding:0 18px;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.mk-model{text-align:right;font-size:12.5px;padding:0 26px 14px}
+.ov{position:absolute;top:0;bottom:0;pointer-events:none}
+.ov.sb{background:rgba(196,70,55,.22)}.ov.tx{background:rgba(60,120,220,.14);border-left:1px dashed rgba(60,120,220,.5);border-right:1px dashed rgba(60,120,220,.5)}
+.empty{inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;line-height:2}
+.empty b{color:var(--ink2);font-size:15px}
+.busy{inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--stage) 70%,transparent);backdrop-filter:blur(2px);z-index:3}
+.busy.on{display:grid}
+.spin{width:30px;height:30px;border-radius:99px;border:3px solid var(--line2);border-top-color:var(--acc);animation:sp 0.9s linear infinite;margin:auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.busy .msg{margin-top:10px;color:var(--ink2);text-align:center}
+.statusbar{border-top:1px solid var(--line);padding:7px 14px;min-height:36px;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--ink2);background:var(--panel);flex-wrap:wrap}
+.bar{display:flex;height:9px;border-radius:99px;overflow:hidden;width:220px;background:var(--line)}
+.bar span{display:block;height:100%}
+.legend{display:flex;gap:10px;align-items:center}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* ---------- inspector ---------- */
+.insp{grid-area:insp;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.secs{flex:1;overflow:auto;padding:6px 0 10px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:8px;font-weight:700;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(-45deg);transition:transform .15s}
+details[open] summary::after{transform:rotate(45deg)}
+summary .sub{font-weight:400;color:var(--mute);font-size:12px}
+.body{padding:0 16px 14px;display:flex;flex-direction:column;gap:10px}
+.ctl{display:flex;flex-direction:column;gap:3px}
+.ctlin{display:contents}
+.ctl .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--ink2)}
+.ctl .lab output{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.ctl.inline{flex-direction:row;align-items:center;justify-content:space-between}
+.ctl.check{flex-direction:row;align-items:center;gap:8px}
+.hint{font-size:11.5px;color:var(--mute);line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px}
+.grid4 .ctl .lab{font-size:12px}
+.swatches{display:flex;gap:4px;flex-wrap:wrap}
+.sw{width:20px;height:20px;border-radius:5px;border:1px solid var(--line2);cursor:pointer;padding:0}
+.sw:hover{transform:scale(1.1)}
+.colorrow{display:flex;align-items:center;gap:8px}
+.foot{border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-direction:column;gap:9px;background:var(--panel);box-shadow:0 -6px 16px rgba(0,0,0,.04)}
+.foot .row{display:flex;gap:8px;align-items:center}
+.foot input[type=text]{flex:1}
+#go{flex:1;padding:9px}
+.result{font-size:12px;color:var(--ink2)}
+.result.bad{color:var(--bad)}
+pre.log{white-space:pre-wrap;font-size:11px;background:var(--bg);border:1px solid var(--line);padding:8px;border-radius:6px;max-height:140px;overflow:auto;margin:0}
+
+/* ---------- overlays ---------- */
+.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(0,0,0,.35)}
+.modal.on{display:grid}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;width:min(440px,92vw);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.modal h3{margin:0;font-size:15px}
+.modal .btns{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:40;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;box-shadow:var(--shadow);transition:.2s;max-width:70vw;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.guide{position:fixed;top:50px;right:0;bottom:0;width:min(420px,100vw);z-index:25;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow)}
+.guide[hidden]{display:none}
+.guide .ghead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700}
+.guide .gbody{flex:1;overflow:auto}
+.guide ol,.guide ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.guide dl{margin:0;display:flex;flex-direction:column;gap:2px}
+.guide dt{font-weight:700;margin-top:8px}
+.guide dd{margin:0;color:var(--ink2)}
+.guide code{font-family:Consolas,monospace;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media (max-width:1100px){body{grid-template-columns:220px minmax(0,1fr) 316px}.steps{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/icon.svg" alt="">小克工作室</div>
+  <nav class="steps" id="steps"></nav>
+  <div class="conn" id="conn" title="Claude 那邊的 xiaoke-plus mod"><span class="dot"></span><span id="connText">Claude：連線中…</span></div>
+  <button id="guideBtn" aria-expanded="false" aria-controls="guide">使用指南</button>
+  <button class="ghost" id="themeBtn" title="淺色／深色">◐</button>
+</header>
+
+<aside class="lib">
+  <div class="head">
+    <button class="pri wide" id="addBtn">＋ 加入圖片</button>
+    <input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden>
+    <div class="seg full" id="libSeg"><button data-v="images" class="on">原圖</button><button data-v="done">成品</button></div>
+  </div>
+  <div class="list" id="libList"></div>
+  <div class="libfoot">
+    <button class="link" data-open="code">開原圖資料夾</button>
+    <button class="link" data-open="done">開成品資料夾</button>
+  </div>
+</aside>
+
+<main class="stage">
+  <div class="stagebar">
+    <div class="seg" id="viewSeg">
+      <button data-v="compose" class="on">構圖</button><button data-v="lines">線稿</button><button data-v="layout">視窗預覽</button><button data-v="result">成品</button>
+    </div>
+    <div class="tools" id="tools-compose">
+      <div class="seg" id="toolSeg"><button data-v="crop" class="on" title="拖曳框出範圍；拖角落調整、拖框內移動（C）">✂ 裁圖</button><button data-v="face" title="點兩眼中間（F）">◎ 點臉</button><button data-v="mouth" title="點嘴巴中間（M）">◡ 點嘴</button></div>
+      <button id="cropAll" title="不裁，用整張">整張</button>
+      <span class="mute small" id="cmpInfo"></span>
+      <span class="mute small"><kbd>滾輪</kbd> 縮放 <kbd>空白鍵</kbd>／<kbd>中鍵</kbd>拖曳 移動</span>
+      <b class="small" id="zl-compose">100%</b><button data-zr="compose">還原</button>
+    </div>
+    <div class="tools" id="tools-lines">
+      <span class="mute small" id="linesInfo">黑色 = 會畫成線稿的部分</span>
+      <span class="mute small"><kbd>滾輪</kbd> 縮放 <kbd>拖曳</kbd> 移動</span>
+      <b class="small" id="zl-lines">100%</b><button data-zr="lines">還原</button>
+    </div>
+    <div class="tools" id="tools-layout">
+      <label><input type="checkbox" id="ovText" checked>文字欄</label>
+      <label><input type="checkbox" id="ovGrid">格線</label>
+      <span class="mute small" id="layInfo"></span>
+    </div>
+    <div class="tools" id="tools-result">
+      <label title="照你 Claude 的樣子畫上左邊對話目錄、滿版文字欄、輸入框和文字底色"><input type="checkbox" id="ovRes" checked>Claude 畫面</label>
+      <span class="mute small"><kbd>滾輪</kbd> 縮放 <kbd>拖曳</kbd> 移動</span>
+      <b id="zlabel" class="small">100%</b><button id="zreset">還原</button>
+    </div>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cmp"></canvas>
+    <canvas id="lay" tabindex="0"></canvas>
+    <img id="fxLay" alt="" style="left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;display:none">
+    <div id="linesView"><img id="limg" alt=""></div>
+    <div id="resultView"><div class="frame" id="rframe"><img id="rimg" alt="" draggable="false"></div></div>
+    <div class="empty" id="empty"></div>
+    <div class="busy" id="busy"><div><div class="spin"></div><div class="msg" id="busyMsg"></div></div></div>
+  </div>
+  <div class="statusbar" id="statusbar"></div>
+</main>
+
+<aside class="insp">
+  <div class="secs" id="secs"></div>
+  <div class="foot">
+    <div class="row"><button class="pri" id="go">轉換</button><span class="mute small"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span><button id="resetBtn" title="右邊的設定全部回到預設（裁圖、點臉、點嘴和視窗大小保留）">重置設定</button></div>
+    <div class="result" id="goStat"></div>
+    <pre class="log" id="goLog" hidden></pre>
+    <div id="saveBox" hidden>
+      <div class="row" style="margin-bottom:6px">
+        <input type="text" id="sname" placeholder="名字">
+        <select id="stag" title="時段標籤：輪播時先播現在這個時段的圖">
+          <option value="">不分時段</option><option value="morning">清晨</option><option value="day">白天</option><option value="dusk">黃昏</option><option value="evening">夜晚</option><option value="late">深夜</option>
+        </select>
+      </div>
+      <div class="row"><button id="save" style="flex:1">存進圖庫</button><button class="pri" id="saveApply" style="flex:1.3">存檔並套用到 Claude</button></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== 使用指南（要改文字就改這一塊） ===== -->
+<aside class="guide" id="guide" aria-label="使用指南" hidden>
+  <div class="ghead">使用指南<button class="ghost" id="guideClose" title="關閉（Esc）">✕</button></div>
+  <div class="gbody">
+    <details open><summary>快速開始</summary><div class="body">
+      <ol>
+        <li>按左上「＋ 加入圖片」，可選 png、jpg、webp。別處做好的 svg（純向量、131072 字元內）也可以加，直接進成品。</li>
+        <li>在「構圖」拖框裁圖（不裁就用整張），右邊選圖放左邊還是右邊。</li>
+        <li>按「◎ 點臉」點兩眼中間（臉部加強預設開著）；右欄照 1 → 6 的順序往下調。</li>
+        <li>按右下「轉換」（<kbd>Ctrl</kbd>+<kbd>Enter</kbd>），約 30 秒到 2 分鐘。</li>
+        <li>看「成品」滿意了，取個名字，按「存檔並套用到 Claude」。</li>
+      </ol>
+      <div class="hint">其他設定都可以先不動，覺得哪裡不好再回來調。</div>
+    </div></details>
+    <details><summary>每一步在做什麼</summary><div class="body">
+      <dl>
+        <dt>構圖</dt><dd>裁圖框可以拖角落調大小、拖框內移動。「視窗寬、高」填你 Claude 視窗的大小。</dd>
+        <dt>線稿</dt><dd>用模型抽出原圖的線，疊在色塊上，讓輪廓和頭髮清楚。「細線」把圖放大 2 倍再抽，第一次約等 1 分鐘。深色衣服缺輪廓時，「抽線方式」改「模型＋暗細線」。</dd>
+        <dt>臉和嘴</dt><dd>勾「加強臉部」後，到「構圖」按「◎ 點臉」，點兩眼中間。臉上的線太重時，取消「臉部線稿加強」。成品的嘴不見時（要開線稿），按「點嘴巴」點嘴巴中間。</dd>
+        <dt>底色與介面</dt><dd>圖以外的地方用什麼顏色，以及 Claude 介面要不要跟著圖變色。</dd>
+        <dt>動態效果</dt><dd>花瓣、雪、雨絲等粒子。</dd>
+        <dt>品質</dt><dd>色數和字元上限。下方長條出現「被壓縮過」代表超過上限、自動簡化了。</dd>
+        <dt>邊緣</dt><dd>可略過，預設全部 0。淡出讓邊緣漸漸透明；虛化把邊緣抹成柔和色塊。</dd>
+        <dt>四個畫面</dt><dd>構圖、線稿、視窗預覽、成品，按 <kbd>1</kbd>–<kbd>4</kbd> 切換。構圖、線稿、成品可用滾輪縮放；線稿和成品直接拖曳移動，構圖按住空白鍵或滑鼠中鍵拖曳（左鍵留給框圖和點臉、點嘴）。</dd>
+        <dt>圖庫</dt><dd>「成品」分頁可以預覽、套用、再編輯、刪除。刪成品會留著原圖。</dd>
+        <dt>時段標籤</dt><dd>存檔時可以標清晨、白天等；輪播時先播符合現在時段的圖。</dd>
+      </dl>
+    </div></details>
+    <details><summary>在 Claude 裡怎麼用</summary><div class="body">
+      <dl>
+        <dt><code>/xiaoke</code></dt><dd>首頁和背景視窗，裡面可以挑圖、改設定、看全部指令。</dd>
+        <dt><code>/xiaoke &lt;名字&gt;</code></dt><dd>換成某張圖。</dd>
+        <dt><code>/xiaoke mine</code></dt><dd>輪播你的圖。</dd>
+        <dt><code>/xiaoke text 85</code></dt><dd>文字後面底色的濃度。</dd>
+        <dt>輸入框上方的按鈕</dt><dd>開背景視窗、左移、右移、歸位。每張圖各自記住位置。</dd>
+      </dl>
+    </div></details>
+    <details><summary>遇到問題</summary><div class="body">
+      <dl>
+        <dt>右上顯示「Claude：沒連上」</dt><dd>開著 Claude 桌面版的 Code 分頁，並確認 mod 有載入。</dd>
+        <dt>圖被文字擋住</dt><dd>在 Claude 按左移、右移，或把文字底色調淡。</dd>
+        <dt>字看不清楚</dt><dd>把文字底色調濃，或把靠文字那一側的淡出拉大。</dd>
+        <dt>轉換失敗</dt><dd>看轉換按鈕下面的訊息。</dd>
+        <dt>線稿出不來</dt><dd>線稿模型要先安裝；也可以先把「加一層線稿」關掉。</dd>
+        <dt>改了沒反應</dt><dd>工作室重新整理頁面；mod 更新後要完全重開 Claude。</dd>
+      </dl>
+    </div></details>
+  </div>
+</aside>
+
+<div class="modal" id="modal"><div class="box"><h3 id="mTitle"></h3><div id="mBody"></div><div class="btns"><button id="mNo">取消</button><button class="pri" id="mYes">確定</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const api=async(path,body)=>{const r=await fetch(path,body===undefined?{}:{method:'POST',body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:r.statusText}));if(!r.ok||j.error)throw new Error(j.error||r.status);return j}
+
+const PAL=[['白','#ffffff'],['米','#e8dcc4'],['暖灰','#b9b0a8'],['玫瑰','#d9aeb4'],['冷藍','#9db4cc'],['森綠','#2f4a3e'],['暮紫','#4a3f5c'],['夜藍','#141b2d'],['黑','#000000']]
+const SLOTNAME={morning:'清晨',day:'白天',dusk:'黃昏',evening:'夜晚',late:'深夜'}
+
+// ---------- 狀態 ----------
+const S={lib:{images:[],done:[],state:{}},libTab:'images',sel:null,selDone:null,img:null,nw:1,nh:1,crop:null,face:null,mouth:null,
+  view:'compose',tool:'crop',result:null,lastStats:null,converting:false,linesKey:'',saved:false}
+// 設定值（右欄）。GLOBAL 的跟你的螢幕有關，所有圖共用；其他每張圖各記一份。
+const DEF={mode:'follow',side:'right',ww:1600,wh:1000,sbl:216,sbr:0,tx0:30,tx1:70,xs:300,
+  lon:true,lmode:'model',lfine:'2',lthr:172,lshare:25,lcol:'#3e352d',mrad:1.6,
+  fon:true,fstyle:'mle',frad:6,fline:true,fch:8000,fbk:22000,fcoarse:0,
+  fl:0,frt:0,ft:0,fb:0,bl:0,br:0,bt:0,bb:0,bs:50,
+  bgl:'#ffffff',bgr:'#ffffff',split:82,soft:41,thon:true,thmode:'light',thacc:'auto',thaccc:'#c8561f',
+  colors:16,smooth:3,width:950,up:'2',rnd:'0',maxc:125000,fxk:'motes',fxn:51,fxc:'#f6d78a'}
+const FXDEF={petals:[28,'#f4b6c6'],leaves:[18,'#d9773e'],snow:[60,'#ffffff'],rain:[70,'#c9d6e6'],motes:[26,'#f6d78a'],fireflies:[22,'#e8f39a']}
+const GLOBAL=['ww','wh','sbl','sbr','tx0','tx1']
+let F={...DEF}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}}
+Object.assign(F,store.get('xk-global')||{},{sbl:216,sbr:0}) // 左側圖起點和 mod 的 LEFT_START 一致
+const follow=()=>true // 版面記錄一律寫；左右位置在 Claude 裡按按鈕移
+
+// ---------- 右欄：設定的規格 ----------
+const pct=v=>v+'%'
+const SECS=[
+ {id:'compose',title:'1. 構圖',sub:'放哪邊、視窗多大',items:[
+  {t:'hint',text:'圖整張貼在選的那一側。圖外用「底色」補滿。'},
+  {k:'side',t:'select',label:'圖放在',opts:[['left','左邊'],['right','右邊']],when:follow,hint:'人物身體朝向中間的文字欄。'},
+  {t:'grid2',items:[{k:'ww',t:'num',label:'視窗寬',min:600,max:4000,step:10},{k:'wh',t:'num',label:'視窗高',min:400,max:3000,step:10}]},
+ ]},
+ {id:'face',title:'2. 臉和嘴',sub:'點臉、點嘴',items:[
+  {t:'hint',text:'臉只占一小塊，五官容易被簡化掉。這裡在臉周圍的圈內再描一層更細的，邊緣淡出、沒有接縫。'},
+  {k:'fon',t:'check',label:'加強臉部'},
+  {t:'info',id:'faceInfo',when:()=>F.fon},
+  {k:'fstyle',t:'select',label:'風格',opts:[['mle','同風格（字元少）'],['lineart','細緻（較寫實）']],when:()=>F.fon},
+  {t:'hint',when:()=>F.fon,text:()=>F.fstyle==='mle'
+    ?'疊兩層：<b>臉部線稿</b>留下睫毛、眉毛、嘴角的細線；<b>臉部色塊</b>在圈內重新分色，膚色和腮紅較準（填 0 就不加）。'
+    :'把臉單獨重描一次，眼睛最清楚，但字元多，有時會出現腮紅色塊。'},
+  {k:'frad',t:'range',label:'範圍',min:6,max:30,fmt:pct,when:()=>F.fon,hint:'構圖畫面上的黃色虛線圈。'},
+  {k:'fline',t:'check',label:'臉部線稿加強',when:()=>F.fon&&F.fstyle==='mle'},
+  {t:'hint',when:()=>F.fon&&F.fstyle==='mle',text:()=>F.fline?'原圖線條本來就乾淨（例如 AI 重繪的平塗圖）、臉上的線顯得太重時，把它關掉。':'臉用和其他地方一樣的線，圈內只加臉部色塊。'},
+  {k:'fch',t:'num',label:()=>F.fstyle==='mle'?'臉部線稿字元':'臉部字元',min:8000,max:40000,step:1000,when:()=>F.fon&&(F.fstyle!=='mle'||F.fline),hint:'算在總字元上限裡：用越多，其他地方的色塊越粗。'},
+  {k:'fbk',t:'num',label:'臉部色塊字元',min:0,max:30000,step:1000,when:()=>F.fon&&F.fstyle==='mle'},
+  {t:'info',id:'statFace',when:()=>F.fon&&!!S.lastStats},
+  {k:'fcoarse',t:'range',label:'平穩度',min:0,max:3,when:()=>F.fon&&F.fstyle==='lineart',fmt:v=>['照預算','稍平','平','最平'][v],hint:'臉太碎、太花就往右拉，每格約省 30% 字元。'},
+  {t:'label',text:'嘴巴：太小，整張抽線時常被當雜點丟掉',when:()=>F.lon},
+  {t:'info',id:'mouthInfo',when:()=>F.lon},
+  {t:'button',label:'點嘴巴',act:()=>{setView('compose');setTool('mouth')},when:()=>F.lon},
+  {k:'mrad',t:'range',label:'嘴的範圍',min:0.8,max:6,step:0.2,fmt:pct,when:()=>F.lon&&!!S.mouth,hint:'圈住嘴就好，圈太大會把下巴、頭髮的線染成嘴色。'},
+  {t:'button',label:'清除嘴巴標記',act:()=>{S.mouth=null;afterEdit();refreshWhen()},when:()=>F.lon&&!!S.mouth},
+ ]},
+ {id:'lines',title:'3. 線稿',sub:'疊在色塊上的乾淨線條',items:[
+  {t:'hint',text:'色塊的邊緣會糊；線稿用模型把原圖的線抽出來，疊在上面，讓輪廓和頭髮清楚。'},
+  {k:'lon',t:'check',label:'加一層線稿'},
+  {k:'lmode',t:'select',label:'抽線方式',opts:[['model','模型（一般圖）'],['both','模型＋暗細線（補深色處）'],['dark','只用暗細線']],when:()=>F.lon},
+  {t:'hint',when:()=>F.lon&&F.lmode!=='model',text:()=>F.lmode==='both'?'把原圖裡本身很暗、又比周圍暗的細線補進來，深色衣服、暗色圖用。線的顏色選純黑最自然；碎線太多就把粗細往左拉，或把線稿字元調高。':'只取原圖的暗細線，不跑模型。亮處的輪廓和嘴會不見；嘴可以用「點嘴巴」補回來。'},
+  {k:'lfine',t:'select',label:'精細度',opts:[['2','細線（放大 2 倍抽線）'],['1','原本']],when:()=>F.lon},
+  {t:'hint',when:()=>F.lon&&F.lfine==='2',text:'線更細、臉和手清楚很多。第一次約多 1 分鐘；線稿吃的字元較多，胸花、髮飾這類小裝飾會糊一點。'},
+  {k:'lthr',t:'range',label:'粗細／多寡',min:120,max:230,when:()=>F.lon},
+  {t:'hint',when:()=>F.lon,text:()=>F.lfine==='2'?'越大線越多越粗。細線建議 170–215，越低越乾淨。':'越大線越多越粗。175–195 最平衡。'},
+  {k:'lshare',t:'range',label:'線稿最多用掉的字元',min:10,max:70,fmt:pct,when:()=>F.lon,hint:'給線稿越多，色塊越粗。25% 最乾淨。'},
+  {t:'info',id:'statLines',when:()=>F.lon&&!!S.lastStats},
+  {k:'lcol',t:'color',label:'線的顏色',when:()=>F.lon},
+  {t:'button',label:'看線稿',act:()=>setView('lines'),when:()=>F.lon},
+ ]},
+ {id:'color',title:'4. 底色與介面',sub:'圖外的顏色、Claude 配色',items:[
+  {k:'bgl',t:'color',label:'圖左邊的底色',swatches:true},
+  {k:'bgr',t:'color',label:'圖右邊的底色',swatches:true},
+  {k:'split',t:'range',label:'兩色分界',min:0,max:100,fmt:pct,when:follow,hint:'預覽上的白色虛線，藏在人物後面最不明顯。'},
+  {k:'soft',t:'range',label:'柔化寬度',min:0,max:80,fmt:pct,when:follow,hint:'看得到條狀就拉大。'},
+  {k:'thon',t:'check',label:'Claude 介面也依圖片變色',when:follow},
+  {k:'thmode',t:'select',label:'深淺',opts:[['auto','自動（看左邊底色）'],['light','淺色'],['dark','深色']],when:()=>follow()&&F.thon},
+  {k:'thacc',t:'select',label:'強調色',opts:[['auto','自動（取圖中的顏色）'],['custom','自訂']],when:()=>follow()&&F.thon},
+  {k:'thaccc',t:'color',label:'自訂強調色',when:()=>follow()&&F.thon&&F.thacc==='custom'},
+ ]},
+ {id:'fx',title:'5. 動態效果',sub:'飄落、閃爍的粒子',open:false,items:[
+  {k:'fxk',t:'select',label:'效果',opts:[['none','無'],['petals','花瓣'],['leaves','落葉'],['snow','雪'],['rain','雨絲'],['motes','光點'],['fireflies','螢火蟲']]},
+  {k:'fxn',t:'range',label:'數量',min:6,max:100,when:()=>F.fxk!=='none'},
+  {k:'fxc',t:'color',label:'顏色',when:()=>F.fxk!=='none'},
+  {t:'hint',when:()=>F.fxk!=='none',text:'鋪滿整個視窗，不跟著圖移動。約占 3–8k 字元（從上限扣）。'},
+ ]},
+ {id:'quality',title:'6. 品質',sub:'色數和字元預算',open:false,items:[
+  {t:'grid2',items:[{k:'colors',t:'num',label:'色數',min:6,max:32},{k:'smooth',t:'select',label:'平滑',opts:[['0','0 不處理'],['1','1'],['2','2'],['3','3 最平']]},
+    {k:'width',t:'num',label:'解析度',min:500,max:1600,step:50},{k:'maxc',t:'num',label:'字元上限',min:30000,max:128000,step:1000}]},
+  {k:'rnd',t:'select',label:'圓滑色塊邊界',opts:[['0','關'],['2','輕（建議）'],['4','強']],hint:'賽璐璐平塗感：色塊邊界變圓、碎點和尖角減少，也省字元（省下的不會被壓縮成更粗的色塊）。臉圈裡不套用。「強」會抹掉小細節（花紋、手指、碎花）。'},
+  {k:'up',t:'select',label:'小圖放大描',opts:[['1','不放大'],['1.5','最多 1.5 倍'],['2','最多 2 倍'],['3','最多 3 倍']],hint:'構圖截得小的時候，先把圖放大（不超過上面的解析度）再描，輪廓比較平順、線比較細。字元上限不變，色塊會被簡化得多一點。範圍夠大時沒有作用。'},
+  {t:'hint',text:'色數 16、平滑 3、解析度 1000 通常最好。超過字元上限會自動簡化，下方長條會標「被壓縮過」。'},
+  {t:'info',id:'statAll',when:()=>!!S.lastStats},
+ ]},
+ {id:'edge',title:'7. 邊緣',sub:'淡出和虛化，可略過',open:false,items:[
+  {t:'label',text:'淡出：邊緣漸漸透明，露出底色'},
+  {t:'grid4',items:[{k:'fl',t:'range',label:'左',min:0,max:45,fmt:pct},{k:'frt',t:'range',label:'右',min:0,max:45,fmt:pct},{k:'ft',t:'range',label:'上',min:0,max:45,fmt:pct},{k:'fb',t:'range',label:'下',min:0,max:45,fmt:pct}]},
+  {t:'label',text:'虛化：邊緣抹成柔和的大色塊'},
+  {t:'grid4',items:[{k:'bl',t:'range',label:'左',min:0,max:60,fmt:pct},{k:'br',t:'range',label:'右',min:0,max:60,fmt:pct},{k:'bt',t:'range',label:'上',min:0,max:60,fmt:pct},{k:'bb',t:'range',label:'下',min:0,max:60,fmt:pct}]},
+  {k:'bs',t:'range',label:'虛化強度',min:0,max:100,fmt:pct},
+ ]},
+]
+
+function ctlHtml(it0){
+  const it={...it0,label:typeof it0.label==='function'?it0.label():it0.label}
+  const v=F[it.k],when=` data-i="${it._i}"`
+  const hint=it.hint?`<div class="hint">${it.hint}</div>`:''
+  const out=it.fmt?it.fmt(v):(it.unit?v+it.unit:v)
+  switch(it.t){
+   case 'seg':return `<div class="seg full" data-k="${it.k}"${when}>${it.opts.map(([o,l])=>`<button data-v="${o}" class="${v===o?'on':''}">${l}</button>`).join('')}</div>`
+   case 'select':return `<div class="ctl"${when} data-ctl="${it.k}"><div class="ctlin"><span class="lab">${it.label}</span><select data-k="${it.k}">${it.opts.map(([o,l])=>`<option value="${o}"${String(v)===o?' selected':''}>${l}</option>`).join('')}</select></div>${hint}</div>`
+   case 'range':return `<div class="ctl"${when} data-ctl="${it.k}"><div class="ctlin"><span class="lab">${it.label}<output>${out}</output></span><input type="range" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step||1}" value="${v}"></div>${hint}</div>`
+   case 'num':return `<div class="ctl"${when} data-ctl="${it.k}"><div class="ctlin"><span class="lab">${it.label}</span><input type="number" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step||1}" value="${v}"></div>${hint}</div>`
+   case 'check':return `<div class="ctl check"${when} data-ctl="${it.k}"><input type="checkbox" data-k="${it.k}"${v?' checked':''}><span>${it.label}</span></div>`
+   case 'color':return `<div class="ctl"${when} data-ctl="${it.k}"><span class="lab">${it.label}</span><div class="colorrow"><input type="color" data-k="${it.k}" value="${v}">${it.swatches?`<div class="swatches">${PAL.map(([n,h])=>`<button class="sw" title="${n}" data-sw="${it.k}" data-c="${h}" style="background:${h}"></button>`).join('')}</div>`:''}</div>${hint}</div>`
+   case 'hint':return `<div class="hint"${when}>${typeof it.text==='function'?it.text():it.text}</div>`
+   case 'label':return `<div class="small"${when} style="font-weight:600;color:var(--ink2)">${it.text}</div>`
+   case 'info':return `<div class="hint"${when} id="${it.id}"></div>`
+   case 'button':return `<div${when}><button data-act="${it.label}">${it.label}</button></div>`
+   case 'presets':return `<div${when} class="row" style="display:flex;gap:4px;flex-wrap:wrap">${[['left','靠左'],['lmid','左側欄旁'],['center','置中'],['rmid','右側欄旁'],['right','靠右']].map(([p,l])=>`<button data-preset="${p}">${l}</button>`).join('')}</div>`
+   case 'grid2':case 'grid4':return `<div class="${it.t}">${it.items.map(ctlHtml).join('')}</div>`
+  }
+  return ''
+}
+const ALL=[];(function walk(list){for(const it of list){it._i=ALL.length;ALL.push(it);if(it.items)walk(it.items)}})(SECS.flatMap(s=>s.items))
+function buildSecs(){
+  const openState=store.get('xk-open')||{}
+  $('secs').innerHTML=SECS.map(s=>`<details data-sec="${s.id}"${(openState[s.id]??(s.open!==false))?' open':''}><summary>${s.title}<span class="sub">${s.sub}</span></summary><div class="body">${s.items.map(ctlHtml).join('')}</div></details>`).join('')
+  document.querySelectorAll('#secs details').forEach(d=>d.addEventListener('toggle',()=>{const o=store.get('xk-open')||{};o[d.dataset.sec]=d.open;store.set('xk-open',o)}))
+  refreshWhen();statInfo()
+}
+function refreshWhen(){
+  // 依條件顯示或藏起設定；動態說明文字重算
+  document.querySelectorAll('#secs [data-i]').forEach(el=>{
+    const it=ALL[+el.dataset.i];if(!it)return
+    el.style.display=it.when&&!it.when()?'none':''
+    if(it.t==='hint'&&typeof it.text==='function')el.innerHTML=it.text()
+  })
+  document.querySelectorAll('#secs .seg[data-k]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(F[sg.dataset.k]))))
+}
+function setF(k,v,from){
+  F[k]=v
+  if(GLOBAL.includes(k)){const g={};GLOBAL.forEach(x=>g[x]=F[x]);store.set('xk-global',g)}
+  if(S.sel)saveImgState()
+  const it=ALL.find(i=>i.k===k)
+  const el=document.querySelector(`[data-ctl="${k}"] output`);if(el&&it)el.textContent=it.fmt?it.fmt(v):(it.unit?v+it.unit:v)
+  if(from!=='ui'){const inp=document.querySelector(`[data-k="${k}"]`);if(inp){if(inp.type==='checkbox')inp.checked=!!v;else if(inp.tagName!=='DIV')inp.value=v}}
+  refreshWhen();changed(k)
+}
+function changed(k){
+  if((k==='lthr'||k==='lmode')&&S.view==='lines')linesSoon()
+  if(['lon'].includes(k)&&S.view==='lines')linesSoon()
+  if(k==='mrad')draw()
+  if(k==='fon'||k==='lon'){faceTool();info()}
+  if(k==='lfine'){F.lthr=F.lfine==='2'?172:195;buildSecs();info();if(S.view==='lines')linesSoon()} // 兩種線稿的合適門檻不同
+  if(k==='fxk'&&FXDEF[F.fxk]){F.fxn=FXDEF[F.fxk][0];F.fxc=FXDEF[F.fxk][1];buildSecs()}
+  if(k==='fstyle'){F.fch=F.fstyle==='mle'?8000:34000;buildSecs();info()} // 標籤和預設字元跟著風格變
+  markDirty();draw()
+}
+function wireSecs(){
+  const sec=$('secs')
+  sec.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const it=ALL.find(i=>i.k===k)
+    let v=e.target.type==='checkbox'?e.target.checked:e.target.value
+    if(it&&(it.t==='range'||it.t==='num'))v=+v
+    setF(k,v,'ui')})
+  sec.addEventListener('change',e=>{const k=e.target.dataset.k;if(k==='lthr'&&S.view==='lines')linesSoon(0)})
+  sec.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return
+    const sg=b.closest('.seg[data-k]');if(sg){setF(sg.dataset.k,b.dataset.v);return}
+    if(b.dataset.sw){setF(b.dataset.sw,b.dataset.c);return}
+    if(b.dataset.preset){const w=picW(),p=b.dataset.preset;setX({left:0,lmid:F.sbl,center:(F.ww-w)/2,rmid:F.ww-F.sbr-w,right:F.ww-w}[p]);setView('layout');return}
+    if(b.dataset.act){const it=ALL.find(i=>i.t==='button'&&i.label===b.dataset.act);it&&it.act()}
+  })
+}
+
+// ---------- 每張圖記住自己的設定 ----------
+function saveImgState(){if(!S.sel)return;const o={};for(const k in F)if(!GLOBAL.includes(k))o[k]=F[k];store.set('xk-img:'+S.sel,{form:o,crop:S.crop,face:S.face,mouth:S.mouth,stats:S.lastStats})}
+function applyForm(form){
+  for(const k in DEF)if(!GLOBAL.includes(k))F[k]=form&&k in form?form[k]:DEF[k]
+  if(form&&!('lfine' in form))F.lfine='1' // 舊設定照原本的畫法，再編輯才不會變樣
+  if(F.maxc===120000)F.maxc=125000 // 舊的預設
+  buildSecs()
+}
+
+// ---------- 圖庫 ----------
+async function loadLib(){
+  try{S.lib=await api('/api/library')}catch(e){toast('讀不到圖庫：'+e.message);return}
+  renderLib();renderConn()
+}
+function renderLib(){
+  document.querySelectorAll('#libSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.libTab);b.textContent=(b.dataset.v==='images'?'原圖 ':'成品 ')+(b.dataset.v==='images'?S.lib.images.length:S.lib.done.length)})
+  const L=$('libList'),shown=(S.lib.state||{}).shown
+  if(S.libTab==='images'){
+    if(!S.lib.images.length){L.innerHTML=`<div class="emptylib">還沒有原圖。<br>按上面的「加入圖片」。</div>`;return}
+    L.innerHTML=S.lib.images.map(i=>`<div class="item${S.sel===i.name?' sel':''}" data-img="${esc(i.name)}">
+      <img class="th" loading="lazy" src="/img/${encodeURIComponent(i.name)}" alt="">
+      <div style="min-width:0"><div class="nm" title="${esc(i.name)}">${esc(i.name.replace(/\.[^.]+$/,''))}</div>
+      <div class="meta">${i.converted?'<span class="chip ok">已有成品</span>':'<span class="chip">還沒轉換</span>'}<span>${(i.size/1048576).toFixed(1)} MB</span></div></div>
+      <div class="acts"><button data-a="delimg" class="danger">刪除</button></div></div>`).join('')
+  }else{
+    if(!S.lib.done.length){L.innerHTML=`<div class="emptylib">還沒有成品。<br>選一張原圖，轉換後存進來。</div>`;return}
+    L.innerHTML=S.lib.done.map(d=>`<div class="item svg${S.selDone===d.name?' sel':''}" data-done="${esc(d.name)}">
+      <img class="th" loading="lazy" src="/thumb/${encodeURIComponent(d.name)}?v=${d.mtime}" alt="">
+      <div style="min-width:0"><div class="nm" title="${esc(d.name)}">${esc(d.base)}</div>
+      <div class="meta">${shown==='my:'+d.name?'<span class="chip acc">使用中</span>':''}${d.tag?`<span class="chip">${SLOTNAME[d.tag]}</span>`:''}${d.follow?'':'<span class="chip" title="沒有版面記錄：不會跟著側欄移動">舊圖</span>'}<span>${(d.chars/1000).toFixed(0)}k 字元</span></div></div>
+      <div class="acts"><button data-a="preview" title="在 Claude 預覽 8 秒">預覽</button><button data-a="all" class="pri">套用</button><button data-a="edit" title="載入原圖和當時的設定">再編輯</button><button data-a="del" class="danger">刪除</button></div></div>`).join('')
+  }
+}
+$('libSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.libTab=b.dataset.v;renderLib()}
+$('libList').onclick=async e=>{
+  const it=e.target.closest('.item');if(!it)return
+  if(it.dataset.img){
+    if(e.target.closest('button')?.dataset.a==='delimg')delImage(it.dataset.img)
+    else if(it.dataset.img!==S.sel)selectImage(it.dataset.img)
+    return
+  }
+  const name=it.dataset.done,a=e.target.closest('button')?.dataset.a
+  S.selDone=name;renderLib()
+  if(a==='preview'||a==='all')bridge(a,name)
+  else if(a==='edit')editDone(name)
+  else if(a==='del')delDone(name)
+}
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>api('/api/open',{which:b.dataset.open}).catch(e=>toast(e.message)))
+async function bridge(action,name){
+  const st=S.lib.state||{}
+  try{await api('/api/bridge',{action,key:'my:'+name})}catch(e){toast(e.message);return}
+  if(!st.connected)toast('已送出，但 Claude 那邊沒回應：開著 Claude 的 Code 分頁、mod 有載入時才會套用。')
+  else toast(action==='preview'?`在 Claude 預覽「${name.replace(/\.svg$/,'')}」8 秒`:`已套用「${name.replace(/\.svg$/,'')}」到 Claude`)
+  setTimeout(loadLib,2500)
+}
+async function editDone(name){
+  const d=S.lib.done.find(x=>x.name===name)
+  let job={};try{job=await api('/api/job?name='+encodeURIComponent(name))}catch{}
+  const img=job.image?job.image.split(/[\\/]/).pop():(d&&d.src)||S.lib.images.find(i=>i.name.replace(/\.[^.]+$/,'').toLowerCase()===d.base.toLowerCase())?.name
+  if(!img||!S.lib.images.some(i=>i.name===img)){toast('找不到這張的原圖，沒辦法再編輯。');return}
+  if(job.ui&&job.ui.form)store.set('xk-img:'+img,{form:job.ui.form,crop:job.ui.crop||null,face:job.ui.face||null,mouth:job.ui.mouth||null})
+  else toast('這張是舊版存的，沒有記下當時的設定；先用這張圖上次的設定。')
+  S.libTab='images';await selectImage(img)
+  $('sname').value=d?d.base:img.replace(/\.[^.]+$/,'');$('stag').value=d?d.tag:''
+}
+function delImage(name){
+  const i=S.lib.images.find(x=>x.name===name),outs=(i&&i.outputs)||[]
+  confirmBox(`刪除原圖「${name.replace(/\.[^.]+$/,'')}」？`,
+    `<p class="small" style="margin:0 0 8px">沒辦法復原。</p>`+(outs.length?`<label class="ctl check"><input type="checkbox" id="delOuts"><span>它的成品也刪掉（${outs.length} 張：${outs.map(esc).join('、')}）</span></label>`:''),
+    async()=>{try{const r=await api('/api/delete-image',{name,outputs:!!($('delOuts')&&$('delOuts').checked)});toast('已刪除：'+r.removed.join('、'))
+      if(S.sel===name){S.sel=null;S.img=null;S.result=null;history.replaceState(null,'',location.pathname);draw();steps()}
+      await loadLib()}catch(e){toast('刪除失敗：'+e.message)}},'刪除')
+}
+function delDone(name){
+  const d=S.lib.done.find(x=>x.name===name)
+  confirmBox(`刪除「${d.base}${d.tag?'（'+SLOTNAME[d.tag]+'）':''}」？`,
+    `<p class="small" style="margin:0 0 8px">成品、縮圖和存下的設定會刪掉，沒辦法復原。原圖會留著。</p>`,
+    async()=>{try{const r=await api('/api/delete',{name,original:false});toast('已刪除：'+r.removed.join('、'));S.selDone=null;await loadLib()}catch(e){toast('刪除失敗：'+e.message)}},'刪除')
+}
+
+// ---------- 加入圖片 ----------
+$('addBtn').onclick=()=>$('file').click()
+$('file').onchange=()=>{upload([...$('file').files]);$('file').value=''}
+// 拖檔案進視窗不做事；擋掉預設行為，免得瀏覽器改去開那個檔、把工作室頁面換掉
+window.addEventListener('dragover',e=>e.preventDefault())
+window.addEventListener('drop',e=>e.preventDefault())
+async function upload(files){
+  files=files.filter(f=>/\.(png|jpe?g|webp|svg)$/i.test(f.name))
+  if(!files.length){toast('只收 png、jpg、webp、svg');return}
+  let first=null,svg=null
+  for(const f of files){
+    try{const r=await fetch('/api/upload',{method:'POST',headers:{'X-Name':encodeURIComponent(f.name)},body:f});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error)
+      // 現成的 SVG 不用轉換，直接進成品
+      if(j.svg){svg=svg||j.name;toast(`已收進成品 ${j.name}（${Math.round(j.chars/100)/10}k 字元）`)}
+      else{first=first||j.name;toast(`已加入 ${j.name}（${j.w}×${j.h}）`)}}
+    catch(e){toast(`${f.name}：${e.message}`)}
+  }
+  if(first){S.libTab='images';await loadLib();selectImage(first)}
+  else if(svg){S.libTab='done';S.selDone=svg;await loadLib()}
+}
+
+// ---------- 選圖 ----------
+async function selectImage(name){
+  if(S.sel&&S.sel!==name)saveImgState()
+  S.sel=name;S.selDone=null;S.result=null;S.linesKey='';linesShown='';zoomReset('compose');zoomReset('lines');$('limg').removeAttribute('src');$('saveBox').hidden=true;$('goStat').textContent='';$('goLog').hidden=true
+  const saved=store.get('xk-img:'+name)
+  S.mouth=saved&&saved.mouth||null;S.lastStats=saved&&saved.stats||null;applyForm(saved&&saved.form);S.crop=saved?saved.crop:null;S.face=saved?saved.face:null;faceTool()
+  $('sname').value=name.replace(/\.[^.]+$/,'');$('stag').value=''
+  renderLib()
+  const im=new Image()
+  im.onload=()=>{S.img=im;S.nw=im.naturalWidth;S.nh=im.naturalHeight;syncX();setView('compose');draw();steps()}
+  im.onerror=()=>toast('圖片讀不出來')
+  im.src='/img/'+encodeURIComponent(name)
+  location.hash='image='+encodeURIComponent(name)
+}
+
+// ---------- 舞台 ----------
+function setView(v){
+  S.view=v
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))
+  for(const t of ['compose','lines','layout','result'])$('tools-'+t).classList.toggle('on',t===v)
+  $('cmp').style.display=v==='compose'?'':'none';$('lay').style.display=v==='layout'?'':'none';if(v!=='layout')$('fxLay').style.display='none'
+  $('linesView').style.display=v==='lines'?'':'none';$('resultView').style.display=v==='result'?'':'none'
+  if(v==='lines')linesSoon(0)
+  if(v==='layout')$('lay').focus()
+  draw();steps()
+}
+$('viewSeg').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)}
+function draw(){
+  const empty=$('empty')
+  if(!S.img){empty.style.display='grid';empty.innerHTML='<div><b>選一張圖開始</b><br>左邊圖庫點一張，或按「＋ 加入圖片」<br><span class="small">流程：構圖（裁圖）→ 線稿 → 轉換 → 存檔並套用　　第一次用看右上「使用指南」</span></div>';return}
+  if(S.view==='result'&&!S.result){empty.style.display='grid';empty.innerHTML='<div><b>還沒轉換</b><br>右下角按「轉換」（<kbd>Ctrl</kbd>+<kbd>Enter</kbd>）</div>';return}
+  empty.style.display='none'
+  if(S.view==='compose')drawCompose()
+  else if(S.view==='layout')drawLay()
+  else if(S.view==='result')drawResult()
+  info()
+}
+window.addEventListener('resize',draw)
+
+// ----- 構圖：裁圖框（可拖角落、移動）＋臉的位置和臉部細節範圍 -----
+const cc=$('cmp'),cx=cc.getContext('2d')
+let CM=null // {sc,w,h}
+function cropBox(){const c=S.crop;return c?{x0:c[0],y0:c[1],x1:c[2],y1:c[3]}:{x0:0,y0:0,x1:1,y1:1}}
+function drawCompose(){
+  const W=$('wrap').clientWidth-48,H=$('wrap').clientHeight-48,z=ZV.compose,sc=Math.min(W/S.nw,H/S.nh)*z.s
+  const w=Math.round(S.nw*sc),h=Math.round(S.nh*sc),dpr=Math.min(devicePixelRatio||1,4096/Math.max(w,h)) // 放大時畫布跟著變大，記號維持原本粗細
+  cc.style.transform=`translate(calc(-50% + ${z.x}px),calc(-50% + ${z.y}px))`
+  cc.width=w*dpr;cc.height=h*dpr;cc.style.width=w+'px';cc.style.height=h+'px';cx.setTransform(dpr,0,0,dpr,0,0);CM={w,h,s:z.s}
+  cx.drawImage(S.img,0,0,w,h)
+  const b=cropBox()
+  if(S.crop){
+    cx.fillStyle='rgba(15,10,8,.6)'
+    cx.fillRect(0,0,w,b.y0*h);cx.fillRect(0,b.y1*h,w,h-b.y1*h);cx.fillRect(0,b.y0*h,b.x0*w,(b.y1-b.y0)*h);cx.fillRect(b.x1*w,b.y0*h,w-b.x1*w,(b.y1-b.y0)*h)
+    cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.strokeRect(b.x0*w+.5,b.y0*h+.5,(b.x1-b.x0)*w,(b.y1-b.y0)*h)
+    cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.beginPath()
+    for(const t of [1/3,2/3]){cx.moveTo((b.x0+(b.x1-b.x0)*t)*w,b.y0*h);cx.lineTo((b.x0+(b.x1-b.x0)*t)*w,b.y1*h);cx.moveTo(b.x0*w,(b.y0+(b.y1-b.y0)*t)*h);cx.lineTo(b.x1*w,(b.y0+(b.y1-b.y0)*t)*h)}cx.stroke()
+    cx.fillStyle='#fff';for(const [x,y] of [[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]])cx.fillRect(x*w-5,y*h-5,10,10)
+  }
+  if(S.face){
+    const fx=S.face.x*w,fy=S.face.y*h
+    if(F.fon){cx.save();cx.setLineDash([6,5]);cx.strokeStyle='#ffd45a';cx.lineWidth=1.6;cx.beginPath();cx.arc(fx,fy,F.frad/100*w,0,7);cx.stroke();cx.restore()}
+    cx.strokeStyle='#fff';cx.lineWidth=4;cx.beginPath();cx.arc(fx,fy,9,0,7);cx.stroke()
+    cx.strokeStyle='#ff3b6b';cx.lineWidth=2;cx.beginPath();cx.arc(fx,fy,9,0,7);cx.moveTo(fx-17,fy);cx.lineTo(fx-11,fy);cx.moveTo(fx+11,fy);cx.lineTo(fx+17,fy);cx.moveTo(fx,fy-17);cx.lineTo(fx,fy-11);cx.moveTo(fx,fy+11);cx.lineTo(fx,fy+17);cx.stroke()
+  }
+  if(F.lon&&S.mouth){const mx=S.mouth.x*w,my=S.mouth.y*h,mr=Math.max(3,F.mrad/100*w)
+    cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(mx,my,mr,0,7);cx.stroke()
+    cx.strokeStyle='#e0245e';cx.lineWidth=1.5;cx.beginPath();cx.arc(mx,my,mr,0,7);cx.stroke()}
+  cc.style.cursor='crosshair'
+}
+let drag=null
+function ptc(e){const r=cc.getBoundingClientRect();return[Math.min(Math.max((e.clientX-r.left)/r.width,0),1),Math.min(Math.max((e.clientY-r.top)/r.height,0),1)]}
+function hit(p){
+  if(!S.crop)return null
+  const b=cropBox(),tol=10/CM.w,toly=10/CM.h
+  for(const [k,x,y] of [['nw',b.x0,b.y0],['ne',b.x1,b.y0],['sw',b.x0,b.y1],['se',b.x1,b.y1]])if(Math.abs(p[0]-x)<tol&&Math.abs(p[1]-y)<toly)return k
+  if(p[0]>b.x0&&p[0]<b.x1&&p[1]>b.y0&&p[1]<b.y1)return 'move'
+  return null
+}
+cc.addEventListener('mousedown',e=>{
+  const p=ptc(e)
+  if(S.tool==='mouth'){S.mouth={x:p[0],y:p[1]};afterEdit();refreshWhen();return}
+  if(S.tool==='face'||e.altKey){S.face={x:p[0],y:p[1]};afterEdit();return}
+  const h=hit(p);drag={h,start:p,orig:S.crop?[...S.crop]:null}
+})
+cc.addEventListener('mousemove',e=>{if(drag||S.tool!=='crop')return;const h=hit(ptc(e));cc.style.cursor=h==='move'?'move':h==='nw'||h==='se'?'nwse-resize':h?'nesw-resize':'crosshair'})
+window.addEventListener('mousemove',e=>{
+  if(!drag)return
+  const p=ptc(e),[sx,sy]=drag.start
+  if(!drag.h){S.crop=[Math.min(sx,p[0]),Math.min(sy,p[1]),Math.max(sx,p[0]),Math.max(sy,p[1])]}
+  else if(drag.h==='move'){const o=drag.orig,dx=Math.min(Math.max(p[0]-sx,-o[0]),1-o[2]),dy=Math.min(Math.max(p[1]-sy,-o[1]),1-o[3]);S.crop=[o[0]+dx,o[1]+dy,o[2]+dx,o[3]+dy]}
+  else{const o=[...drag.orig];if(drag.h.includes('n'))o[1]=p[1];if(drag.h.includes('s'))o[3]=p[1];if(drag.h.includes('w'))o[0]=p[0];if(drag.h.includes('e'))o[2]=p[0]
+    S.crop=[Math.min(o[0],o[2]),Math.min(o[1],o[3]),Math.max(o[0],o[2]),Math.max(o[1],o[3])]}
+  drawCompose();info()
+})
+window.addEventListener('mouseup',()=>{if(!drag)return;if(S.crop&&((S.crop[2]-S.crop[0])<.04||(S.crop[3]-S.crop[1])<.04))S.crop=drag.orig&&drag.h?drag.orig:null;drag=null;afterEdit()})
+$('cropAll').onclick=()=>{S.crop=null;afterEdit()}
+$('toolSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.v)}
+// 點臉只給「臉部細節」用：沒勾就收起來
+function faceTool(){for(const [t,on] of [['face',F.fon],['mouth',F.lon]]){document.querySelector(`#toolSeg button[data-v="${t}"]`).style.display=on?'':'none';if(!on&&S.tool===t)setTool('crop')}}
+function setTool(t){S.tool=t;document.querySelectorAll('#toolSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));draw()}
+function afterEdit(){syncX();saveImgState();S.linesKey='';markDirty();draw();steps()}
+function faceRel(){if(!S.face)return null;const b=cropBox();return{x:(S.face.x-b.x0)/(b.x1-b.x0),y:(S.face.y-b.y0)/(b.y1-b.y0)}}
+
+// ----- 構圖、線稿的縮放和移動（100% = 剛好塞滿） -----
+const ZV={compose:{s:1,x:0,y:0},lines:{s:1,x:0,y:0}}
+let zpan=null,spaceDown=false,linesShown=''
+const zoomable=()=>!!S.img&&S.view in ZV
+function applyZoom(v){
+  const z=ZV[v],el=v==='compose'?cc:$('limg')
+  // 不讓圖整張拖出畫面：畫面中心永遠落在圖上
+  const bw=v==='compose'?(CM?CM.w/CM.s*z.s:0):el.offsetWidth*z.s,bh=v==='compose'?(CM?CM.h/CM.s*z.s:0):el.offsetHeight*z.s
+  z.x=z.s===1?0:Math.min(Math.max(z.x,-bw/2),bw/2);z.y=z.s===1?0:Math.min(Math.max(z.y,-bh/2),bh/2)
+  if(v==='lines')el.style.transform=`translate(${z.x}px,${z.y}px) scale(${z.s})`
+  else if(S.view===v&&S.img)drawCompose()
+  $('zl-'+v).textContent=Math.round(z.s*100)+'%'
+}
+function zoomReset(v){Object.assign(ZV[v],{s:1,x:0,y:0});applyZoom(v)}
+document.querySelectorAll('[data-zr]').forEach(b=>b.onclick=()=>zoomReset(b.dataset.zr))
+$('wrap').addEventListener('wheel',e=>{
+  if(!zoomable())return
+  e.preventDefault()
+  const v=S.view,z=ZV[v],n=Math.min(10,Math.max(1,z.s*(e.deltaY<0?1.2:1/1.2))),r=$('wrap').getBoundingClientRect()
+  const mx=e.clientX-r.left-r.width/2,my=e.clientY-r.top-r.height/2,k=n/z.s // 游標底下那一點不動
+  z.x=mx-(mx-z.x)*k;z.y=my-(my-z.y)*k;z.s=n
+  applyZoom(v)
+},{passive:false})
+// 用 capture 先攔下來：移動畫面時不能同時框圖或點臉
+$('wrap').addEventListener('mousedown',e=>{
+  if(!zoomable()||!(e.button===1||(e.button===0&&(spaceDown||S.view==='lines'))))return
+  e.preventDefault();e.stopPropagation()
+  const z=ZV[S.view];zpan={v:S.view,x:e.clientX-z.x,y:e.clientY-z.y}
+},true)
+window.addEventListener('mousemove',e=>{if(!zpan)return;const z=ZV[zpan.v];z.x=e.clientX-zpan.x;z.y=e.clientY-zpan.y;applyZoom(zpan.v)})
+window.addEventListener('mouseup',()=>{zpan=null})
+function spaceKey(e,down){
+  if(e.code!=='Space'||/SELECT|TEXTAREA/.test(document.activeElement.tagName)||/^(text|number)$/.test(document.activeElement.type)||$('modal').classList.contains('on'))return
+  if(down?!zoomable():!spaceDown)return // 其他畫面的空白鍵照舊按按鈕
+  e.preventDefault();spaceDown=down;$('wrap').classList.toggle('pan',down&&S.view==='compose')
+}
+window.addEventListener('keydown',e=>spaceKey(e,true))
+window.addEventListener('keyup',e=>spaceKey(e,false))
+window.addEventListener('blur',()=>{spaceDown=false;$('wrap').classList.remove('pan')})
+
+// ----- 線稿 -----
+let linesTimer=null
+function linesSoon(ms=350){clearTimeout(linesTimer);linesTimer=setTimeout(loadLines,ms)}
+async function loadLines(){
+  if(!S.sel||S.view!=='lines')return
+  if(!F.lon){$('linesInfo').textContent='線稿關著（右邊「線稿」打開）';return}
+  const fine=F.lfine==='2',key=JSON.stringify([S.sel,S.crop,F.lthr,fine,F.lmode]);if(key===S.linesKey)return
+  const src=JSON.stringify([S.sel,S.crop]);if(src!==linesShown){linesShown=src;zoomReset('lines')}
+  busy(true,F.lmode==='dark'?'抽暗細線…':fine?'跑細線稿模型…第一次約 1 分鐘':'跑線稿模型…第一次約 15 秒')
+  try{const r=await fetch('/api/lines',{method:'POST',body:JSON.stringify({image:S.sel,crop:S.crop,thr:F.lthr,fine,mode:F.lmode})})
+    if(!r.ok)throw new Error((await r.json()).error||r.status)
+    const b=await r.blob();$('limg').src=URL.createObjectURL(b);S.linesKey=key;$('linesInfo').textContent=`黑色 = 會畫成線稿的部分（粗細 ${F.lthr}）。拉右邊的滑桿放開就重畫。`}
+  catch(e){$('linesInfo').textContent='失敗：'+e.message}
+  busy(false)
+}
+
+// ----- 視窗預覽（和 mod 的 sideShift() 同一套算式） -----
+const lc=$('lay'),lx=lc.getContext('2d')
+function aspect(){const b=cropBox();return(S.nw*(b.x1-b.x0))/(S.nh*(b.y1-b.y0))}
+const picW=()=>F.wh*aspect()
+function syncX(){const m=Math.max(0,Math.round(F.ww-picW()));const it=ALL.find(i=>i.k==='xs');if(it)it.max=m;const r=document.querySelector('[data-k="xs"]');if(r)r.max=m;if(F.xs>m)setF('xs',m)}
+function setX(v){setF('xs',Math.max(0,Math.min(Math.max(0,Math.round(F.ww-picW())),Math.round(v))))}
+function geom(){
+  const w=F.ww,h=F.wh,b=cropBox(),cw=S.nw*(b.x1-b.x0),ch=S.nh*(b.y1-b.y0)
+  if(!follow())return{pw:picW(),ph:h,x:F.xs}
+  const k=Math.min(w/cw,h/ch),pw=cw*k,ph=ch*k
+  const x=F.side==='right'?w-pw-F.sbr:F.sbl
+  return{pw,ph,x}
+}
+function fxUrl(){return F.fxk==='none'?'':`/api/fx?kind=${F.fxk}&amount=${F.fxn}&color=${encodeURIComponent(F.fxc)}`}
+function fxOverlay(el,url){if(!url){el.style.display='none';el.removeAttribute('src');return}el.style.display='';if(el.dataset.u!==url){el.dataset.u=url;el.src=url}}
+function drawLay(){
+  const W=$('wrap').clientWidth-48,H=$('wrap').clientHeight-48,sc=Math.min(W/F.ww,H/F.wh),dpr=devicePixelRatio||1
+  const cw=Math.round(F.ww*sc),ch=Math.round(F.wh*sc)
+  lc.width=cw*dpr;lc.height=ch*dpr;lc.style.width=cw+'px';lc.style.height=ch+'px';lx.setTransform(dpr,0,0,dpr,0,0)
+  const p=k=>F[k]/100,g=geom(),bl=F.bgl,br=F.bgr
+  lx.fillStyle=bl;lx.fillRect(0,0,cw,ch)
+  const spx=follow()?F.ww*p('split'):g.x+g.pw/2,sw=follow()?F.ww*p('soft'):0
+  if(sw>0){const gr=lx.createLinearGradient((spx-sw/2)*sc,0,(spx+sw/2)*sc,0);gr.addColorStop(0,bl);gr.addColorStop(1,br);lx.fillStyle=gr;lx.fillRect(0,0,cw,ch)}
+  else{lx.fillStyle=br;lx.fillRect(spx*sc,0,cw,ch)}
+  const t=document.createElement('canvas');t.width=Math.max(1,Math.round(g.pw*sc));t.height=Math.max(1,Math.round(g.ph*sc));const tc=t.getContext('2d'),b=cropBox()
+  tc.drawImage(S.img,b.x0*S.nw,b.y0*S.nh,(b.x1-b.x0)*S.nw,(b.y1-b.y0)*S.nh,0,0,t.width,t.height)
+  blurEdges(t,tc,p('bl'),p('br'),p('bt'),p('bb'),p('bs'))
+  fadeEdges(tc,t,true,p('fl'),p('frt'));fadeEdges(tc,t,false,p('ft'),p('fb'))
+  lx.drawImage(t,Math.round(g.x*sc),0)
+  const fr=faceRel()
+  if(follow()&&fr){lx.strokeStyle='#ff3b6b';lx.lineWidth=2;lx.beginPath();lx.arc((g.x+fr.x*g.pw)*sc,fr.y*g.ph*sc,8,0,7);lx.stroke()}
+  if($('ovText').checked){const tc=textCol(F.ww,F.sbl,F.sbr);lx.fillStyle='rgba(60,120,220,.15)';lx.fillRect(tc.x0*sc,0,(tc.x1-tc.x0)*sc,ch)}
+  if($('ovGrid').checked){lx.strokeStyle='rgba(255,255,255,.5)';lx.lineWidth=1;lx.beginPath();for(let i=1;i<10;i++){lx.moveTo(cw*i/10,0);lx.lineTo(cw*i/10,ch);lx.moveTo(0,ch*i/10);lx.lineTo(cw,ch*i/10)}lx.stroke()}
+  if(follow()){lx.save();lx.setLineDash([6,4]);lx.strokeStyle='rgba(255,255,255,.9)';lx.lineWidth=1.5;lx.beginPath();lx.moveTo(spx*sc,0);lx.lineTo(spx*sc,ch);lx.stroke();lx.restore()}
+  const fo=$('fxLay');fo.style.width=cw+'px';fo.style.height=ch+'px';fxOverlay(fo,fxUrl())
+}
+function fadeEdges(tc,t,horiz,f0,f1){if(!f0&&!f1)return;const g=horiz?tc.createLinearGradient(0,0,t.width,0):tc.createLinearGradient(0,0,0,t.height)
+  g.addColorStop(0,f0?'rgba(0,0,0,0)':'#000');g.addColorStop(f0,'#000');g.addColorStop(1-f1,'#000');g.addColorStop(1,f1?'rgba(0,0,0,0)':'#000')
+  tc.globalCompositeOperation='destination-in';tc.fillStyle=g;tc.fillRect(0,0,t.width,t.height);tc.globalCompositeOperation='source-over'}
+function blurEdges(t,tc,l,r,tp,bt,st){
+  if(!(l||r||tp||bt)||!st)return
+  const px=Math.max(1,st*0.08*t.width),h=document.createElement('canvas');h.width=t.width;h.height=t.height;const hc=h.getContext('2d')
+  hc.filter=`blur(${px}px)`;hc.drawImage(t,0,0);hc.filter='none'
+  const m=document.createElement('canvas');m.width=t.width;m.height=t.height;const mc=m.getContext('2d')
+  const band=(x0,y0,x1,y1)=>{const g=mc.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');mc.fillStyle=g}
+  mc.globalCompositeOperation='lighter'
+  if(l){band(0,0,t.width*l,0);mc.fillRect(0,0,t.width*l,t.height)}
+  if(r){band(t.width,0,t.width*(1-r),0);mc.fillRect(t.width*(1-r),0,t.width*r,t.height)}
+  if(tp){band(0,0,0,t.height*tp);mc.fillRect(0,0,t.width,t.height*tp)}
+  if(bt){band(0,t.height,0,t.height*(1-bt));mc.fillRect(0,t.height*(1-bt),t.width,t.height*bt)}
+  hc.globalCompositeOperation='destination-in';hc.drawImage(m,0,0);tc.drawImage(h,0,0)
+}
+;['ovText','ovGrid'].forEach(i=>$(i).onchange=draw)
+lc.addEventListener('keydown',e=>{if(follow())return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setX(F.xs+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?50:10))}})
+let ldrag=null
+lc.addEventListener('mousedown',e=>{if(!follow())ldrag={x:e.clientX,xs:F.xs}})
+window.addEventListener('mousemove',e=>{if(ldrag){const sc=lc.clientWidth/F.ww;setX(ldrag.xs+(e.clientX-ldrag.x)/sc)}})
+window.addEventListener('mouseup',()=>{ldrag=null})
+
+// ----- 成品：照 Claude Code 分頁的樣子擺（左邊對話目錄、滿版文字欄、輸入框、遮罩），可放大、拖曳 -----
+// 畫面以「視窗大小」的真實像素排好（側欄寬、滿版文字欄、14px 字），再整個縮放進舞台。
+let Z={s:1,x:0,y:0},zdrag=null,RBASE=1
+// 文字欄的位置：現在的 app 幾乎滿版，左右各留約 20px
+function textCol(W,L,R){return{x0:L+20,x1:Math.max(L+20,W-R-20)}}
+// 成品帶的配色套到 Claude 時長什麼樣。groundColor / 角色色和 mod 的 hooks/appcolors.ts 相同，改一邊要改另一邊。
+const ROLES={light:{danger:'#b3392f',success:'#5a7d3a',warning:'#a86f14',pro:'#7a4f8a'},dark:{danger:'#e06a5c',success:'#8fbf7a',warning:'#e3b25a',pro:'#b79be0'}}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
+const mix=(a,b,t)=>'#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('')
+function lightness(h){
+  const [r,g,b]=rgb(h).map(v=>{const x=v/255;return x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4})
+  const l=Math.cbrt(0.4122214708*r+0.5363325363*g+0.0514459929*b),m=Math.cbrt(0.2119034982*r+0.6806995451*g+0.1073969566*b),s=Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b)
+  return 0.2104542553*l+0.793617785*m-0.0040720468*s
+}
+function groundColor(mode,bg,surface1){
+  const top=lightness(surface1),low=mode==='light'?top-0.04:0
+  if(lightness(bg)>=low&&lightness(bg)<=top-0.01)return bg
+  const target=mode==='light'?top-0.025:top-0.05,toward=lightness(bg)<target?'#ffffff':'#000000'
+  let a=0,b=1
+  for(let i=0;i<20;i++){const m=(a+b)/2,v=lightness(mix(bg,toward,m));if(toward==='#ffffff'?v>=target:v<=target)b=m;else a=m}
+  return mix(bg,toward,b)
+}
+async function themeCheck(svgText){
+  // 讀成品裡的記錄，用 mod 同一支 makeColors 檢查 Claude 肯不肯畫
+  const m=/<!--xk:(\{[\s\S]*?\})-->/.exec(svgText.slice(0,3000))
+  let rec=null;try{rec=m&&JSON.parse(m[1])}catch{}
+  const t=rec&&rec.theme
+  if(!t||!t.anchors||!t.anchors['surface-1'])return null
+  const ground=groundColor(t.mode,rec.bg[0],t.anchors['surface-1']),out={mode:t.mode,accent:t.accent,anchors:t.anchors,ground}
+  try{
+    const {makeColors}=await import('/make-colors.js')
+    const half={gray:{anchors:{...t.anchors,'surface-0':ground}}}
+    const made=makeColors({label:'preview',only:t.mode,roles:{accent:t.accent,...ROLES[t.mode]},[t.mode]:half})
+    out.problem=made.problems.find(p=>p.startsWith("Desktop won't paint"))
+  }catch(e){out.problem=String(e)}
+  return out
+}
+function uiTheme(r){
+  const th=r.theme
+  if(th&&!th.problem){
+    const a=th.anchors,dark=th.mode==='dark'
+    return {dark,side:th.ground,sideInk:a['text-primary'],mute:a['text-muted']||a['text-primary'],line:dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.07)',
+      bubble:a['surface-2']||a['surface-1'],ink:a['text-primary'],composer:a['surface-2']||a['surface-1'],tint:rgb(a['surface-1']).join(','),acc:th.accent}
+  }
+  // 沒開依圖變色（或套不上）：照 Claude 原本的樣子，深淺跟系統
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches,acc=dark?'#e08660':'#c4613f'
+  return dark
+    ?{dark,side:'#24211e',sideInk:'#e9e2da',mute:'#9a9087',line:'rgba(255,255,255,.08)',bubble:'rgba(52,47,43,.92)',ink:'#efe8e0',composer:'#2b2724',tint:'24,21,19',acc}
+    :{dark,side:'#f7f3ed',sideInk:'#2b2621',mute:'#8b8279',line:'rgba(0,0,0,.07)',bubble:'rgba(255,255,255,.9)',ink:'#2a2520',composer:'#fffdfa',tint:'250,246,240',acc}
+}
+function mockHtml(r){
+  const g=r.geom,t=uiTheme(r),col=textCol(g.W,g.L,g.R),veil=(S.lib.state&&typeof S.lib.state.bubble==='number')?S.lib.state.bubble:0.85
+  const side=g.L>0?`<div class="mk-side" style="width:${g.L}px;background:${t.side};color:${t.sideInk};border-right:1px solid ${t.line}">
+      <div class="mk-row">＋　新增</div><div class="mk-row">⌕　搜尋</div><div class="mk-row">▤　專案</div><div class="mk-row">◫　成品</div><div class="mk-row">⚙　外掛程式</div>
+      <div class="mk-sec" style="color:${t.mute}">claude-skins</div>
+      <div class="mk-row">讀 HANDOFF 和 STATUS</div><div class="mk-row on" style="background:${t.line}">Xiaoke</div><div class="mk-row">Claude 主題動態輪換方案</div><div class="mk-row">測試</div>
+      <div class="mk-sec" style="color:${t.mute}">strategy-lab</div><div class="mk-row">Git status</div><div class="mk-row">TASK 執行與回報</div>
+      <div class="mk-user"><span style="background:${t.acc}"></span>你 · Pro</div></div>`:''
+  const right=g.R>0?`<div class="mk-right" style="width:${g.R}px;background:${t.side};border-left:1px solid ${t.line}"></div>`:''
+  const box=veil>0?`background:rgba(${t.tint},${veil});border-radius:12px;padding:8px 12px;`:''
+  const p=(txt)=>`<p style="${box}">${txt}</p>`
+  return `<div class="mk" style="color:${t.ink}">${side}${right}
+    <div class="mk-top" style="left:${g.L}px;right:${g.R}px;color:${t.ink}"><b>Xiaoke</b><span style="color:${t.mute}">⌄</span><span class="mk-icons" style="color:${t.mute}">☰　›_　⊞　◍　▭　⋯　⇪ 分享</span></div>
+    <div class="mk-col" style="left:${col.x0}px;width:${col.x1-col.x0}px">
+      <div class="mk-msg">
+        <div class="mk-bubble" style="background:${t.bubble};border:1px solid ${t.line}">/xiaoke</div>
+        ${p('現在：你的圖「'+esc(($('sname').value||'這張圖'))+'」· 固定<br>背景視窗已開。')}
+        <div class="mk-bubble" style="background:${t.bubble};border:1px solid ${t.line}">幫我看一下這張背景放在 Code 裡的樣子</div>
+        ${p('好的。圖整張貼在自己那一側，每段文字後面有一塊底色，字應該都讀得清楚。')}
+        ${p('如果想讓圖更明顯，可以把文字底色調淡；字看不清楚就調濃，或在工作室把靠文字欄那一側的淡出拉大。')}
+      </div>
+      <div class="mk-composer" style="background:${t.composer};border:1px solid ${t.line};color:${t.mute}">＋　輸入 / 以使用指令<span>🎙</span></div>
+      <div class="mk-model" style="color:${t.mute}">Opus　自動</div>
+    </div></div>`
+}
+function drawResult(){
+  const r=S.result,g=r.geom,fr=$('rframe'),im=$('rimg'),W=$('wrap').clientWidth-48,H=$('wrap').clientHeight-48
+  RBASE=Math.min(W/g.W,H/g.H)
+  fr.style.width=g.W+'px';fr.style.height=g.H+'px'
+  fr.style.transform=`translate(${-g.W*RBASE/2+Z.x}px,${-g.H*RBASE/2+Z.y}px) scale(${RBASE*Z.s})`
+  if(r.follow){fr.style.background=`linear-gradient(to right,${g.bl} ${(g.split-g.soft/2)*100}%,${g.br} ${(g.split+g.soft/2)*100}%)`;im.style.cssText=`left:${g.x}px;width:${g.pw}px;height:${g.ph}px`}
+  else{fr.style.background='#888';im.style.cssText='left:0;width:100%;height:100%;object-fit:contain'}
+  fr.querySelectorAll('.mk,.fxr').forEach(o=>o.remove())
+  const fj=r.job&&r.job.fx
+  if(fj)fr.insertAdjacentHTML('beforeend',`<img class="fxr" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover" src="/api/fx?kind=${fj.kind}&amount=${fj.amount}&color=${encodeURIComponent(fj.color)}">`)
+  if($('ovRes').checked)fr.insertAdjacentHTML('beforeend',mockHtml(r))
+  $('zlabel').textContent=Math.round(Z.s*100)+'%'
+}
+$('ovRes').onchange=draw
+$('resultView').addEventListener('wheel',e=>{e.preventDefault();const n=Math.min(10,Math.max(1,Z.s*(e.deltaY<0?1.2:1/1.2)))
+  const rc=$('resultView').getBoundingClientRect(),mx=e.clientX-rc.left-rc.width/2,my=e.clientY-rc.top-rc.height/2
+  const g=S.result.geom,fw=g.W*RBASE,fh=g.H*RBASE
+  const ox=-fw/2+Z.x,oy=-fh/2+Z.y,nx=mx-(mx-ox)*(n/Z.s),ny=my-(my-oy)*(n/Z.s)
+  Z={s:n,x:n===1?0:nx+fw/2,y:n===1?0:ny+fh/2};drawResult()},{passive:false})
+$('resultView').addEventListener('mousedown',e=>{zdrag={x:e.clientX-Z.x,y:e.clientY-Z.y}})
+window.addEventListener('mousemove',e=>{if(zdrag){Z.x=e.clientX-zdrag.x;Z.y=e.clientY-zdrag.y;drawResult()}})
+window.addEventListener('mouseup',()=>{zdrag=null})
+$('zreset').onclick=()=>{Z={s:1,x:0,y:0};drawResult()}
+
+// ---------- 說明列 ----------
+function info(){
+  const b=cropBox(),f=faceRel()
+  $('cmpInfo').textContent=S.img?`${S.crop?`範圍 ${Math.round((b.x1-b.x0)*S.nw)}×${Math.round((b.y1-b.y0)*S.nh)}`:`整張 ${S.nw}×${S.nh}`}　${S.tool==='mouth'?'點嘴巴中間（可以先把視窗拉大看清楚）':S.tool==='face'?'點兩眼中間（側臉點靠近鏡頭的眼睛）':F.fon?'拖曳框範圍；Alt+點 = 點臉':'拖曳框範圍'}`:''
+  const mi=$('mouthInfo')
+  if(mi)mi.innerHTML=S.mouth?'<span style="color:var(--ok)">● 已點嘴巴</span>，轉換時會單獨描。':'沒點也可以轉換；成品的嘴不見了再回來點。'
+  const fi=$('faceInfo')
+  if(fi)fi.innerHTML=!S.face?'<span style="color:var(--warn)">● 還沒點臉</span>：只有「臉部細節」用得到。在「構圖」畫面按「◎ 點臉」，點兩眼中間。'
+    :(f.x<0||f.x>1||f.y<0||f.y>1)?'<span style="color:var(--bad)">● 臉在裁圖範圍外</span>，重點或調整範圍。'
+    :`<span style="color:var(--ok)">● 臉</span>在範圍的 ${Math.round(f.x*100)}%、${Math.round(f.y*100)}%`
+  $('layInfo').textContent=follow()?'起點位置的預覽；要左右移動，在 Claude 輸入框上方按按鈕':'固定位置：拖曳圖或按 ← →（Shift 大步）'
+  statInfo()
+  const sb=$('statusbar')
+  if(S.view==='result'&&S.result&&S.result.stats){
+    const th=S.result.theme
+    sb.innerHTML=statsHtml(S.result.stats,S.result.seconds)+(th?th.problem?`<span style="color:var(--bad)" title="${esc(th.problem)}">這組配色 Claude 不肯畫，介面不會變色</span>`:`<span class="mute">介面${th.mode==='dark'?'深色':'淺色'}，依圖配色（示意）</span>`:'')
+  }
+  else sb.innerHTML=S.sel?`<span>${esc(S.sel)}</span><span class="mute">${S.nw}×${S.nh}</span>${S.dirty&&S.result?'<span style="color:var(--warn)">設定改過了，重新轉換才會套用</span>':''}`:'<span class="mute">小克工作室：把你的圖轉成 Claude Code 分頁的向量背景</span>'
+}
+// 上次轉換各部分用了多少字元，放在對應的設定旁邊，方便調。壓縮的過程（每一輪塞不進去就再簡化）也列出來
+function statInfo(){
+  const t=S.lastStats,k=n=>(n/1000).toFixed(1)+'k',warn=x=>`<span style="color:var(--warn)">${x}</span>`,ok=x=>`<span style="color:var(--ok)">${x}</span>`
+  const set=(id,h)=>{const el=$(id);if(el)el.innerHTML=h}
+  if(!t){set('statLines','');set('statFace','');set('statAll','');return}
+  const prog=t.progress||[]
+  // 某一層的壓縮過程：每一輪的字元數，最後一輪才塞進上限
+  const path=(label,name)=>{
+    const g=prog.filter(x=>x.l===label);if(!g.length)return ''
+    const n=g.map((x,i)=>`第${i+1}輪 ${k(x.n)}`),show=n.length>4?[n[0],n[1],'…',n[n.length-2],n[n.length-1]]:n
+    return `<div>${name?name+'：':''}${g.length===1?ok('一次就塞進去')+' '+k(g[0].n):warn('壓縮了 '+(g.length-1)+' 次')+'　'+show.join(' → ')}　／上限 ${k(g[0].max)}</div>`
+  }
+  const full=t.line_cap&&t.lines>=t.line_cap*0.95
+  set('statLines',`<div>上次：線稿 <b>${k(t.lines)}</b>／上限 ${k(t.line_cap||0)}　`+(full?warn('頂到上限了，線被簡化；想要更細就把上面的字元調高'):ok('還沒頂到上限'))+'</div>'+path('線稿',''))
+  set('statFace',`<div>上次：臉（線稿＋色塊）共 <b>${k(t.focus)}</b>`+(t.focus?'':'（沒加臉部）')+'</div>'+path('臉線稿','臉線稿')+path('臉色塊','臉色塊')+path('臉','臉'))
+  set('statAll',`<div>上次：色塊 <b>${k(t.blocks)}</b>＋線稿 <b>${k(t.lines)}</b>＋臉 <b>${k(t.focus)}</b>＝ <b>${k(t.total)}</b>／上限 ${k(t.max)}　`+(t.attempts>0?warn(`被壓縮過（色數 ${t.colors_asked}→${t.colors}）`):ok('沒有被壓縮'))+'</div>'+path('色塊','整張（含線稿和臉）'))
+}
+function statsHtml(t,sec){
+  const k=n=>(n/1000).toFixed(1)+'k',w=n=>(n/t.max*100).toFixed(1)+'%'
+  const squeezed=t.attempts>0
+  return `<div class="bar" title="字元分配"><span style="width:${w(t.blocks)};background:var(--acc)"></span><span style="width:${w(t.lines)};background:var(--ink2)"></span><span style="width:${w(t.focus)};background:#d9a23a"></span></div>
+   <div class="legend"><span><i style="background:var(--acc)"></i>色塊 ${k(t.blocks)}</span><span><i style="background:var(--ink2)"></i>線稿 ${k(t.lines)}</span><span><i style="background:#d9a23a"></i>臉 ${k(t.focus)}</span><span class="mute">共 ${k(t.total)} / ${k(t.max)}${sec?`　${sec} 秒`:''}</span></div>
+   ${squeezed?`<span style="color:var(--warn)" title="第 ${t.attempts+1} 次才塞進上限：色數 ${t.colors_asked}→${t.colors}，折線容差 1.0→${t.eps}，小色塊下限 12→${t.minarea}">被壓縮過（色數 ${t.colors_asked}→${t.colors}）</span>`:'<span style="color:var(--ok)">沒有被壓縮</span>'}`
+}
+
+// ---------- 步驟提示 ----------
+function steps(){
+  const list=[['選圖',!!S.sel],['構圖',!!S.img],['線稿',!F.lon||!!S.linesKey||!!S.result],['轉換',!!S.result],['存檔',!!S.saved]]
+  const now=list.findIndex(x=>!x[1])
+  $('steps').innerHTML=list.map(([n,ok],i)=>`<div class="step${ok?' done':''}${i===now?' now':''}"><i>${ok?'✓':i+1}</i>${n}</div>`).join('')
+}
+function markDirty(){S.dirty=true;S.saved=false;steps()}
+
+// ---------- 轉換 ----------
+function job(){
+  const p=k=>F[k]/100,b=S.crop?S.crop.map(v=>+v.toFixed(4)):null,fr=faceRel()
+  const j={crop:b,window:{w:F.ww,h:F.wh},sidebar:{left:F.sbl,right:F.sbr},textarea:(c=>({x0:c.x0/F.ww,x1:c.x1/F.ww}))(textCol(F.ww,F.sbl,F.sbr)),x:F.xs,
+    fade:{l:p('fl'),r:p('frt'),t:p('ft'),b:p('fb')},blur:{l:p('bl'),r:p('br'),t:p('bt'),b:p('bb')},blur_strength:p('bs'),
+    bg:{left:F.bgl,right:F.bgr},lines:{on:F.lon,share:p('lshare'),thr:F.lthr,color:F.lcol,fine:F.lfine==='2',mode:F.lmode},
+    colors:F.colors,smooth:+F.smooth,width:F.width,max_chars:F.maxc}
+  if(+F.up>1)j.upscale=+F.up
+  if(+F.rnd>0)j.round=+F.rnd
+  if(F.fon&&S.face){
+    j.focus=`${S.face.x.toFixed(4)},${S.face.y.toFixed(4)},${p('frad').toFixed(3)}`
+    Object.assign(j,{focus_chars:F.fstyle==='mle'&&!F.fline?0:F.fch,focus_width:820,focus_blocks:F.fstyle==='mle'?F.fbk:0,focus_style:F.fstyle,focus_line_thr:205})
+    if(F.fstyle==='lineart'&&F.fcoarse>0)j.focus_coarse=F.fcoarse
+  }
+  if(follow()){
+    if(F.thon)j.theme={on:true,mode:F.thmode,accent:F.thacc==='custom'?F.thaccc:null}
+    j.follow={face:{x:Math.min(Math.max(fr?fr.x:.5,0),1),y:Math.min(Math.max(fr?fr.y:.3,0),1)},side:F.side,split:p('split'),soft:p('soft')}
+  }
+  if(F.fxk!=='none')j.fx={kind:F.fxk,amount:F.fxn,color:F.fxc}
+  if(F.lon&&S.mouth)j.mouth=`${S.mouth.x.toFixed(4)},${S.mouth.y.toFixed(4)},${p('mrad').toFixed(4)}`
+  j.ui={form:Object.fromEntries(Object.keys(DEF).filter(k=>!GLOBAL.includes(k)).map(k=>[k,F[k]])),crop:S.crop,face:S.face,mouth:S.mouth}
+  return j
+}
+async function convert(){
+  if(!S.sel||S.converting)return
+  if(F.fon&&!S.face){toast('臉部細節要先點臉：構圖畫面按「◎ 點臉」');setView('compose');setTool('face');return}
+  S.converting=true;$('go').disabled=true;$('goLog').hidden=true;$('goStat').className='result';$('goStat').textContent='轉換中…通常 30 秒到 2 分鐘（細線第一次再多 1 分鐘）'
+  busy(true,'轉換中…通常 30 秒到 2 分鐘')
+  const g=geom(),t0=Date.now()
+  const tick=setInterval(()=>{$('busyMsg').textContent=`轉換中… ${Math.round((Date.now()-t0)/1000)} 秒`},1000)
+  try{
+    const r=await api('/api/convert',{image:S.sel,job:job()})
+    if(!r.ok){$('goStat').className='result bad';$('goStat').textContent='轉換失敗，詳情在下面';$('goLog').textContent=r.log||'';$('goLog').hidden=false}
+    else{
+      S.result={job:job(),file:r.files[0].name,stats:r.stats,seconds:r.seconds,follow:follow(),geom:{W:F.ww,H:F.wh,x:g.x,pw:g.pw,ph:g.ph,bl:F.bgl,br:F.bgr,split:F.split/100,soft:F.soft/100,L:F.sbl,R:F.sbr,tx0:F.tx0/100,tx1:F.tx1/100}}
+      S.dirty=false;S.saved=false;S.lastStats=r.stats?{...r.stats,progress:r.progress||[]}:null;saveImgState();buildSecs()
+      { // 粒子由上面另一層畫（鋪滿視窗），圖裡那份拿掉，和 mod 的做法一樣
+        const txt=await (await fetch('/out/'+encodeURIComponent(S.result.file)+'?t='+Date.now())).text()
+        S.result.theme=await themeCheck(txt)
+        const old=$('rimg').src;if(old.startsWith('blob:'))URL.revokeObjectURL(old)
+        $('rimg').src=URL.createObjectURL(new Blob([txt.replace(/<!--xkfx-->[\s\S]*?<!--\/xkfx-->/,'').replace(/(<\/defs>)(?:<rect [^>]*\/>){1,2}(?=<g transform="translate\()/,'$1')],{type:'image/svg+xml'}))
+      }
+      $('goStat').textContent=`完成：${(r.files[0].chars/1000).toFixed(1)}k 字元，${r.seconds} 秒`
+      $('saveBox').hidden=false;Z={s:1,x:0,y:0};setView('result')
+    }
+  }catch(e){$('goStat').className='result bad';$('goStat').textContent='轉換失敗：'+e.message}
+  clearInterval(tick);busy(false);S.converting=false;$('go').disabled=false;steps();info()
+}
+$('go').onclick=convert
+// 右欄設定回到預設；裁圖範圍、臉和嘴的標記屬於這張圖本身，視窗大小跟螢幕有關，都留著
+$('resetBtn').onclick=()=>confirmBox('把設定全部調回預設？',
+  '<p class="small" style="margin:0">右邊各區的設定（線稿、臉、底色、效果、品質、邊緣…）回到預設值。<br>裁圖範圍、點臉、點嘴和視窗大小會保留。已存的成品不受影響，重新轉換才會套用。</p>',
+  ()=>{applyForm(null);faceTool();afterEdit();if(S.view==='lines')linesSoon(0);toast('設定已調回預設')},'重置')
+async function save(apply){
+  if(!S.result)return
+  const tag=$('stag').value,nm=$('sname').value.trim().replace(/\.svg$/i,'').replace(/[\\/:*?"<>|]/g,'_')
+  if(!nm){toast('先取個名字');return}
+  const as=nm+(tag?'.'+tag:'')+'.svg'
+  const exists=S.lib.done.some(d=>d.name===as)
+  const go=async()=>{
+    try{const r=await api('/api/save',{file:S.result.file,as});S.saved=true;steps()
+      toast(`已存成 ${r.saved}`+(apply?'，正在套用到 Claude':''))
+      if(apply)await bridge('all',r.saved)
+      S.libTab='done';S.selDone=r.saved;await loadLib()}
+    catch(e){toast('存檔失敗：'+e.message)}
+  }
+  if(exists)confirmBox(`覆蓋「${as}」？`,'<p class="small" style="margin:0">圖庫裡已經有同名的成品，舊的會被取代，沒辦法復原。</p>',go,'覆蓋')
+  else go()
+}
+$('save').onclick=()=>save(false);$('saveApply').onclick=()=>save(true)
+
+// ---------- 小工具 ----------
+function busy(on,msg){$('busy').classList.toggle('on',on);if(msg)$('busyMsg').textContent=msg}
+let toastT=null
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3600)}
+function confirmBox(title,body,yes,yesLabel='確定'){
+  $('mTitle').textContent=title;$('mBody').innerHTML=body;$('mYes').textContent=yesLabel;$('modal').classList.add('on')
+  $('mYes').onclick=()=>{$('modal').classList.remove('on');yes()};$('mNo').onclick=()=>$('modal').classList.remove('on')
+}
+function renderConn(){
+  const st=S.lib.state||{},c=$('conn')
+  c.classList.toggle('on',!!st.connected)
+  $('connText').textContent=st.connected?`Claude：${st.title?`顯示「${st.title}」`:'已連線'}`:'Claude：沒連上（開著 Code 分頁時會自動連）'
+  info()
+}
+async function pollState(){try{S.lib.state=await api('/api/state');renderConn();renderLibStateOnly()}catch{}}
+function renderLibStateOnly(){if(S.libTab==='done')renderLib()}
+const ping=()=>fetch('/api/ping',{method:'POST',body:'{}'}).catch(()=>{})
+setInterval(ping,20000);setInterval(pollState,4000);window.addEventListener('focus',()=>{ping();loadLib()})
+
+// 主題
+function setTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;store.set('xk-theme',t)}
+$('themeBtn').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');setTheme(cur==='dark'?'light':'dark')}
+setTheme(store.get('xk-theme'))
+
+// 使用指南
+function guide(on){$('guide').hidden=!on;$('guideBtn').setAttribute('aria-expanded',String(on))}
+$('guideBtn').onclick=()=>guide($('guide').hidden)
+$('guideClose').onclick=()=>guide(false)
+
+// 快捷鍵
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){$('modal').classList.remove('on');guide(false);return}
+  if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();convert();return}
+  if(e.ctrlKey&&(e.key==='s'||e.key==='S')){e.preventDefault();save(false);return}
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return
+  if(F.fon&&(e.key==='f'||e.key==='F')){setView('compose');setTool('face')}
+  if(F.lon&&(e.key==='m'||e.key==='M')){setView('compose');setTool('mouth')}
+  if(e.key==='c'||e.key==='C'){setView('compose');setTool('crop')}
+  if(e.key>='1'&&e.key<='4')setView(['compose','lines','layout','result'][+e.key-1])
+})
+
+// ---------- 開始 ----------
+buildSecs();wireSecs();faceTool();setView('compose');steps();ping()
+loadLib().then(()=>{
+  const st=S.lib.state||{}
+  const m=/image=([^&]+)/.exec(location.hash),want=m?decodeURIComponent(m[1]):null
+  if(want&&S.lib.images.some(i=>i.name===want))selectImage(want)
+  else if(S.lib.images.length&&!S.sel){const firstNew=S.lib.images.find(i=>!i.converted);if(firstNew)selectImage(firstNew.name)}
+  draw()
+})
+window.addEventListener('hashchange',()=>{const m=/image=([^&]+)/.exec(location.hash);if(m){const n=decodeURIComponent(m[1]);if(n!==S.sel&&S.lib.images.some(i=>i.name===n))selectImage(n)}})
+</script>
+</body>
+</html>

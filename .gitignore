@@ -1,0 +1,24 @@
+# 個人的圖和成品（含別人的作品）——絕對不上傳
+code/
+
+# 本機產物、快取
+jobs/
+cache/
+archive/
+__pycache__/
+*.pyc
+*.log
+
+# 安裝時才寫的本機路徑
+plugin/xiaoke-plus/folder.txt
+plugin/xiaoke-plus/python.txt
+.claude/
+
+# 線稿模型放 GitHub Release，不進 repo（86 MB）
+models/mle/*.onnx
+models/mle/*.part
+models/mle/*.zip
+
+# 內部開發紀錄（含使用者習慣、私人圖名）
+HANDOFF.md
+STATUS.md

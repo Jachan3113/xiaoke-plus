@@ -1,0 +1,6 @@
+mle_fp16.onnx is a format conversion (ONNX, fp16 weights) of the MangaLineExtraction model.
+Original: https://github.com/ljsabc/MangaLineExtraction_PyTorch (MIT, see LICENSE in this folder)
+  Paper: Chengze Li, Xueting Liu, Tien-Tsin Wong, "Deep Extraction of Manga Structural Lines", SIGGRAPH 2017.
+Weights used: https://huggingface.co/p1atdev/MangaLineExtraction-hf (MIT; its model card is README.md here)
+The ONNX file is not kept in the git repository; tools/install-lines.ps1 downloads it and checks its SHA256:
+  5a357eb941d657557b66d58374177547bb7c85881177d859cf81671587797c44

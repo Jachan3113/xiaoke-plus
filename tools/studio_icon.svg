@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9875c"/>
+      <stop offset=".55" stop-color="#c25a3c"/>
+      <stop offset="1" stop-color="#5b3a5e"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4ea" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fff4ea" stop-opacity=".55"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <!-- a picture frame: a sun and a soft hill, cut in flat colour shapes like the traced wallpapers -->
+  <rect x="52" y="62" width="152" height="132" rx="18" fill="none" stroke="#fff4ea" stroke-width="12"/>
+  <circle cx="152" cy="104" r="17" fill="#ffd9a8"/>
+  <path d="M58 182 L102 128 L130 158 L148 140 L198 188 L198 188 Q198 188 198 188 L58 188 Z" fill="url(#hill)"/>
+  <!-- the sparkle: made with Claude -->
+  <path d="M196 30 L203 50 L223 57 L203 64 L196 84 L189 64 L169 57 L189 50 Z" fill="#fff4ea"/>
+</svg>

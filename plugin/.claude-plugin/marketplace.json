@@ -1,0 +1,13 @@
+{
+  "name": "claude-skins",
+  "owner": {
+    "name": "Jachan3113"
+  },
+  "description": "Local Code tab background plugins",
+  "plugins": [
+    {
+      "name": "xiaoke-plus",
+      "source": "./xiaoke-plus"
+    }
+  ]
+}

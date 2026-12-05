@@ -1,0 +1,8 @@
+{
+  "name": "xiaoke-plus",
+  "version": "0.6.0",
+  "description": "Manage Code tab backgrounds in the Claude desktop app: your own pictures (converted to vector by the companion Xiaoke Studio) or any ready-made SVG, a picture pane with thumbnails, rotation by time slot, and the 13 Claude-chan looks of xiaoke-look",
+  "author": { "name": "xiaoke-plus contributors; based on xiaoke-look by bananaeat" },
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png"
+}
