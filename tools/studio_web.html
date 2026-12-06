@@ -281,7 +281,7 @@ pre.log{white-space:pre-wrap;font-size:11px;background:var(--bg);border:1px soli
         <dt>線稿</dt><dd>用模型抽出原圖的線，疊在色塊上，讓輪廓和頭髮清楚。「細線」把圖放大 2 倍再抽，第一次約等 1 分鐘。深色衣服缺輪廓時，「抽線方式」改「模型＋暗細線」。</dd>
         <dt>臉和嘴</dt><dd>勾「加強臉部」後，到「構圖」按「◎ 點臉」，點兩眼中間。臉上的線太重時，取消「臉部線稿加強」。成品的嘴不見時（要開線稿），按「點嘴巴」點嘴巴中間。</dd>
         <dt>底色與介面</dt><dd>圖以外的地方用什麼顏色，以及 Claude 介面要不要跟著圖變色。</dd>
-        <dt>動態效果</dt><dd>花瓣、雪、雨絲等粒子。</dd>
+        <dt>動態效果</dt><dd>14 種粒子（花瓣、雪、泡泡、天燈、柔光、霧氣、蝴蝶、星光、流星…），可疊第二層，調速度、大小、風向。</dd>
         <dt>品質</dt><dd>色數和字元上限。下方長條出現「被壓縮過」代表超過上限、自動簡化了。</dd>
         <dt>邊緣</dt><dd>可略過，預設全部 0。淡出讓邊緣漸漸透明；虛化把邊緣抹成柔和色塊。</dd>
         <dt>四個畫面</dt><dd>構圖、線稿、視窗預覽、成品，按 <kbd>1</kbd>–<kbd>4</kbd> 切換。構圖、線稿、成品可用滾輪縮放；線稿和成品直接拖曳移動，構圖按住空白鍵或滑鼠中鍵拖曳（左鍵留給框圖和點臉、點嘴）。</dd>
@@ -332,8 +332,12 @@ const DEF={mode:'follow',side:'right',ww:1600,wh:1000,sbl:216,sbr:0,tx0:30,tx1:7
   fon:true,fstyle:'mle',frad:6,fline:true,fch:8000,fbk:22000,fcoarse:0,
   fl:0,frt:0,ft:0,fb:0,bl:0,br:0,bt:0,bb:0,bs:50,
   bgl:'#ffffff',bgr:'#ffffff',split:82,soft:41,thon:true,thmode:'light',thacc:'auto',thaccc:'#c8561f',
-  colors:16,smooth:3,width:950,up:'2',rnd:'0',maxc:125000,fxk:'motes',fxn:51,fxc:'#f6d78a'}
-const FXDEF={petals:[28,'#f4b6c6'],leaves:[18,'#d9773e'],snow:[60,'#ffffff'],rain:[70,'#c9d6e6'],motes:[26,'#f6d78a'],fireflies:[22,'#e8f39a']}
+  colors:16,smooth:3,width:950,up:'2',rnd:'0',maxc:125000,fxk:'motes',fxn:51,fxc:'#f6d78a',fxsp:100,fxsz:100,fxw:0,fx2:'none',fxn2:30,fxc2:'#fff6c8'}
+const FXDEF={petals:[28,'#f4b6c6'],leaves:[18,'#d9773e'],maple:[16,'#c8452c'],snow:[60,'#ffffff'],rain:[70,'#c9d6e6'],bubbles:[24,'#d6f0ff'],lanterns:[14,'#ffb35c'],
+  motes:[26,'#f6d78a'],fireflies:[22,'#e8f39a'],bokeh:[14,'#ffe2b8'],fog:[8,'#ffffff'],butterflies:[8,'#f2a7d8'],stars:[36,'#fff6c8'],meteors:[6,'#fffbe8']}
+const FXOPTS=[['飄落',[['petals','花瓣'],['leaves','落葉'],['maple','楓葉'],['snow','雪'],['rain','雨絲']]],['上升',[['bubbles','泡泡'],['lanterns','天燈']]],
+  ['漂浮',[['motes','光點'],['fireflies','螢火蟲'],['bokeh','柔光'],['fog','霧氣'],['butterflies','蝴蝶']]],['夜空',[['stars','星光閃爍'],['meteors','流星']]]]
+const fxOpts=none=>[['none',none]].concat(FXOPTS.flatMap(([g,l])=>l.map(([v,t])=>[v,g+'：'+t])))
 const GLOBAL=['ww','wh','sbl','sbr','tx0','tx1']
 let F={...DEF}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}}
@@ -394,10 +398,17 @@ const SECS=[
   {k:'thaccc',t:'color',label:'自訂強調色',when:()=>follow()&&F.thon&&F.thacc==='custom'},
  ]},
  {id:'fx',title:'5. 動態效果',sub:'飄落、閃爍的粒子',open:false,items:[
-  {k:'fxk',t:'select',label:'效果',opts:[['none','無'],['petals','花瓣'],['leaves','落葉'],['snow','雪'],['rain','雨絲'],['motes','光點'],['fireflies','螢火蟲']]},
-  {k:'fxn',t:'range',label:'數量',min:6,max:100,when:()=>F.fxk!=='none'},
+  {k:'fxk',t:'select',label:'效果',opts:fxOpts('無')},
+  {k:'fxn',t:'range',label:'數量',min:2,max:100,when:()=>F.fxk!=='none'},
   {k:'fxc',t:'color',label:'顏色',when:()=>F.fxk!=='none'},
-  {t:'hint',when:()=>F.fxk!=='none',text:'鋪滿整個視窗，不跟著圖移動。約占 3–8k 字元（從上限扣）。'},
+  {k:'fx2',t:'select',label:'第二層',opts:fxOpts('不加'),when:()=>F.fxk!=='none',hint:'疊一種效果，例如雪＋星光、螢火蟲＋霧氣。'},
+  {k:'fxn2',t:'range',label:'第二層數量',min:2,max:100,when:()=>F.fxk!=='none'&&F.fx2!=='none'},
+  {k:'fxc2',t:'color',label:'第二層顏色',when:()=>F.fxk!=='none'&&F.fx2!=='none'},
+  {k:'fxsp',t:'range',label:'速度',min:30,max:250,step:10,fmt:pct,when:()=>F.fxk!=='none'},
+  {k:'fxsz',t:'range',label:'大小',min:40,max:250,step:10,fmt:pct,when:()=>F.fxk!=='none'},
+  {k:'fxw',t:'range',label:'風',min:-100,max:100,step:10,fmt:v=>v<0?'往左 '+(-v):v>0?'往右 '+v:'無',when:()=>F.fxk!=='none',hint:'飄落、上升的粒子往旁邊偏；柔光、霧氣改變漂的方向。'},
+  {t:'info',id:'statFx',when:()=>F.fxk!=='none'},
+  {t:'hint',when:()=>F.fxk!=='none',text:'鋪滿整個視窗，不跟著圖移動；遠的小、慢、淡。版面畫面看得到動態預覽。'},
  ]},
  {id:'quality',title:'6. 品質',sub:'色數和字元預算',open:false,items:[
   {t:'grid2',items:[{k:'colors',t:'num',label:'色數',min:6,max:32},{k:'smooth',t:'select',label:'平滑',opts:[['0','0 不處理'],['1','1'],['2','2'],['3','3 最平']]},
@@ -442,7 +453,7 @@ function buildSecs(){
   const openState=store.get('xk-open')||{}
   $('secs').innerHTML=SECS.map(s=>`<details data-sec="${s.id}"${(openState[s.id]??(s.open!==false))?' open':''}><summary>${s.title}<span class="sub">${s.sub}</span></summary><div class="body">${s.items.map(ctlHtml).join('')}</div></details>`).join('')
   document.querySelectorAll('#secs details').forEach(d=>d.addEventListener('toggle',()=>{const o=store.get('xk-open')||{};o[d.dataset.sec]=d.open;store.set('xk-open',o)}))
-  refreshWhen();statInfo()
+  refreshWhen();statInfo();fxCount()
 }
 function refreshWhen(){
   // 依條件顯示或藏起設定；動態說明文字重算
@@ -469,7 +480,9 @@ function changed(k){
   if(k==='fon'||k==='lon'){faceTool();info()}
   if(k==='lfine'){F.lthr=F.lfine==='2'?172:195;buildSecs();info();if(S.view==='lines')linesSoon()} // 兩種線稿的合適門檻不同
   if(k==='fxk'&&FXDEF[F.fxk]){F.fxn=FXDEF[F.fxk][0];F.fxc=FXDEF[F.fxk][1];buildSecs()}
+  if(k==='fx2'&&FXDEF[F.fx2]){F.fxn2=FXDEF[F.fx2][0];F.fxc2=FXDEF[F.fx2][1];buildSecs()}
   if(k==='fstyle'){F.fch=F.fstyle==='mle'?8000:34000;buildSecs();info()} // 標籤和預設字元跟著風格變
+  if(/^fx|^maxc$/.test(k))fxCount()
   markDirty();draw()
 }
 function wireSecs(){
@@ -761,7 +774,16 @@ function geom(){
   const x=F.side==='right'?w-pw-F.sbr:F.sbl
   return{pw,ph,x}
 }
-function fxUrl(){return F.fxk==='none'?'':`/api/fx?kind=${F.fxk}&amount=${F.fxn}&color=${encodeURIComponent(F.fxc)}`}
+function fxJob(){if(F.fxk==='none')return null;const j={kind:F.fxk,amount:F.fxn,color:F.fxc,speed:F.fxsp/100,size:F.fxsz/100,wind:F.fxw/100}
+  if(F.fx2!=='none'&&F.fx2!==F.fxk)Object.assign(j,{kind2:F.fx2,amount2:F.fxn2,color2:F.fxc2});return j}
+function fxSrc(j){return j?'/api/fx?'+new URLSearchParams(Object.entries(j).map(([k,v])=>[k,String(v)])):''}
+function fxUrl(){return fxSrc(fxJob())}
+// 動態效果用掉的字元：抓和轉換時同一段，從字元上限扣掉
+let fxCountUrl=''
+async function fxCount(){const el=$('statFx'),u=fxUrl();if(!el||!u)return;fxCountUrl=u
+  try{const t=await (await fetch(u)).text();if(u!==fxCountUrl)return;const m=t.match(/<!--xkfx-->[\s\S]*<!--\/xkfx-->/),n=m?m[0].length:0,k=x=>(x/1000).toFixed(1)+'k'
+    el.innerHTML=`<div>動態效果用掉 <b>${k(n)}</b> 字元（${(n/F.maxc*100).toFixed(1)}%），圖本身剩 ${k(F.maxc-n-20)}`+(n>F.maxc*0.12?'　<span style="color:var(--warn)">偏多，圖會被壓得比較粗；可減數量或拿掉第二層</span>':'')+'</div>'}
+  catch(e){el.textContent=''}}
 function fxOverlay(el,url){if(!url){el.style.display='none';el.removeAttribute('src');return}el.style.display='';if(el.dataset.u!==url){el.dataset.u=url;el.src=url}}
 function drawLay(){
   const W=$('wrap').clientWidth-48,H=$('wrap').clientHeight-48,sc=Math.min(W/F.ww,H/F.wh),dpr=devicePixelRatio||1
@@ -891,7 +913,7 @@ function drawResult(){
   else{fr.style.background='#888';im.style.cssText='left:0;width:100%;height:100%;object-fit:contain'}
   fr.querySelectorAll('.mk,.fxr').forEach(o=>o.remove())
   const fj=r.job&&r.job.fx
-  if(fj)fr.insertAdjacentHTML('beforeend',`<img class="fxr" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover" src="/api/fx?kind=${fj.kind}&amount=${fj.amount}&color=${encodeURIComponent(fj.color)}">`)
+  if(fj)fr.insertAdjacentHTML('beforeend',`<img class="fxr" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover" src="${fxSrc(fj)}">`)
   if($('ovRes').checked)fr.insertAdjacentHTML('beforeend',mockHtml(r))
   $('zlabel').textContent=Math.round(Z.s*100)+'%'
 }
@@ -976,7 +998,7 @@ function job(){
     if(F.thon)j.theme={on:true,mode:F.thmode,accent:F.thacc==='custom'?F.thaccc:null}
     j.follow={face:{x:Math.min(Math.max(fr?fr.x:.5,0),1),y:Math.min(Math.max(fr?fr.y:.3,0),1)},side:F.side,split:p('split'),soft:p('soft')}
   }
-  if(F.fxk!=='none')j.fx={kind:F.fxk,amount:F.fxn,color:F.fxc}
+  if(F.fxk!=='none')j.fx=fxJob()
   if(F.lon&&S.mouth)j.mouth=`${S.mouth.x.toFixed(4)},${S.mouth.y.toFixed(4)},${p('mrad').toFixed(4)}`
   j.ui={form:Object.fromEntries(Object.keys(DEF).filter(k=>!GLOBAL.includes(k)).map(k=>[k,F[k]])),crop:S.crop,face:S.face,mouth:S.mouth}
   return j

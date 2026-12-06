@@ -394,10 +394,13 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/state":
                 return self.send(200, mod_state())
             if path == "/api/fx":  # 動態粒子的預覽（和轉換時放進 SVG 的是同一段）
-                from fx import make_fx
+                from fx import from_job
 
                 g = lambda k: (q.get(k) or [""])[0]
-                block = make_fx(g("kind"), int(g("amount") or 0) or None, g("color") or None)
+                num = lambda k, d: float(g(k)) if g(k).replace(".", "", 1).lstrip("-").isdigit() else d
+                block = from_job({"kind": g("kind"), "amount": int(num("amount", 0)) or None, "color": g("color"),
+                                  "speed": num("speed", 1), "size": num("size", 1), "wind": num("wind", 0),
+                                  "kind2": g("kind2") or None, "amount2": int(num("amount2", 0)) or None, "color2": g("color2")})
                 return self.send(200, f'<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">{block}</svg>', "image/svg+xml")
             if path == "/api/job":
                 n = os.path.basename(q.get("name", [""])[0])

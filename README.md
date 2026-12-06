@@ -28,7 +28,9 @@
 2. **小克工作室**（其次：SVG 製作器，本機網頁 app）
    - 加圖 → 裁圖 → 點臉、點嘴 → 線稿 → 轉成向量 → 存檔並套用，一路有預覽。
    - k-means 色塊＋MangaLineExtraction 線稿＋臉部細節層，自動壓進 Claude 的 131072 字元上限。
-   - 動態粒子（花瓣、雪、雨、光點、螢火蟲）、圓滑色塊邊界、小圖放大描。
+   - 動態效果 14 種（花瓣、楓葉、雪、雨、泡泡、天燈、光點、螢火蟲、柔光、霧氣、蝴蝶、星光、流星…），可疊兩層、
+     調速度／大小／風向，遠近有層次；工作室會標出效果用掉多少字元。
+   - 圓滑色塊邊界、小圖放大描。
    - 現成的 SVG 也能從「＋ 加入圖片」直接收進成品。
 
 ## 需求
@@ -127,7 +129,8 @@ way to do it. Not limited to anime: flat colours, prints, posters and clean phot
    from the picture. It shows **any pure-vector SVG**: from the studio, official examples, the community or your own
    hand. CSS and SMIL animation plays.
 2. **Xiaoke Studio** (a local web app that makes SVGs): add, crop, mark face and mouth, line art, convert, save and
-   apply. Colour blocks by k-means plus MangaLineExtraction line art, squeezed under Claude's 131,072-character limit.
+   apply. Colour blocks by k-means plus MangaLineExtraction line art, squeezed under Claude's 131,072-character limit. 14 animated effects (petals, snow, rain,
+   bubbles, lanterns, fireflies, bokeh, fog, butterflies, twinkling stars, meteors and more), two can be layered.
    Ready-made SVGs can be added too.
 
 **Requirements.** Windows 10/11, a Claude desktop build that draws mod backdrops (tested with engine 2.1.330),

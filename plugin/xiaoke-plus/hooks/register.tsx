@@ -77,7 +77,8 @@ export const register: Register = on => {
       if (folderProblem !== undefined) $.ui.toast(`xiaoke：${folderProblem}`)
       if (look.unpainted !== undefined) $.ui.toast(look.unpainted)
       const set = await show($, look)
-      if (!set.isDrawn) $.ui.status(set.reason)
+      // 開機時桌面版常還沒接上：主題照樣立著、接上就畫，不必在狀態列留一行英文。
+      if (!set.isDrawn && !/attach/i.test(String(set.reason))) $.ui.status(set.reason)
     }
 
     // 每分鐘：輪播時間到就換一張。新圖不自動轉換（工作室或 /xiaoke convert 才轉）。

@@ -273,12 +273,12 @@ def main():
     fx_svg = ""
     fx = job.get("fx") or {}
     if fx.get("kind") and fx["kind"] != "none":
-        from fx import make_fx
+        from fx import from_job
 
-        fx_svg = make_fx(fx["kind"], fx.get("amount"), fx.get("color") or None)
+        fx_svg = from_job(fx)
         if fx_svg:
             job = dict(job, max_chars=int(job.get("max_chars", 125000)) - len(fx_svg) - 20)
-            print(f"fx: {fx['kind']} {len(fx_svg)} chars")
+            print(f"fx: {fx['kind']}{'+' + fx['kind2'] if fx.get('kind2') else ''} {len(fx_svg)} chars")
     args = build_args(job, base)
     out = args[1]
     stem = os.path.splitext(out)[0]
