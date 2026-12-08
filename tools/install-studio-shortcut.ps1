@@ -1,4 +1,4 @@
-# 在開始功能表（和桌面，加 -Desktop）放「小克工作室」捷徑。
+﻿# 在開始功能表（和桌面，加 -Desktop）放「小克工作室」捷徑。
 #   powershell -ExecutionPolicy Bypass -File tools\install-studio-shortcut.ps1 [-Desktop] [-Remove]
 param([switch]$Desktop, [switch]$Remove)
 

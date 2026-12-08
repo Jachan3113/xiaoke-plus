@@ -7,7 +7,7 @@ import { SLOT_NAMES, tagOf } from './schedule'
 import {
   AUTO, BUILTIN, KEY, MINE, MIX, MY, S, chosen, getter, isRotation, settings, settle, shownTitle, stem,
 } from './core'
-import { customNames, redraw, rotateNow, showKey, thumbOf, waitingImages } from './gallery'
+import { customNames, redraw, rotateNow, thumbOf, waitingImages } from './gallery'
 import { convertWaiting } from './convert'
 import { launchStudio, listAction, writeState } from './bridge'
 import { HELP_TIERS, modeText } from './help'
@@ -30,12 +30,8 @@ async function setMode($: EngineInterface, mode: string) {
     $.ui.toast(`固定「${shownTitle()}」。`)
   } else {
     await $.store.set(KEY.look, mode)
-    if (mode === AUTO) {
-      await showKey($, (await chosen(getter($), await $.clock.now())).look.id)
-    } else {
-      const problem = await rotateNow($, mode)
-      if (problem !== undefined) $.ui.toast(problem)
-    }
+    const problem = await rotateNow($, mode)
+    if (problem !== undefined) $.ui.toast(problem)
   }
   $.ui.invalidate('ui.render')
   await writeState($)
@@ -89,7 +85,7 @@ export async function renderPane($: EngineInterface, e: any) {
     [MIX, '混合'],
     [AUTO, '依時段'],
   ]
-  const activeMode = isRotation(stored) || stored === AUTO ? String(stored) : 'fixed'
+  const activeMode = isRotation(stored) ? String(stored) : 'fixed'
 
   const head = S.preview !== undefined ? '預覽中，幾秒後自動還原' : modeText(stored, s.interval)
   const waiting = await waitingImages($)

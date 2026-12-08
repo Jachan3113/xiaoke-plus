@@ -49,6 +49,9 @@
 
 移除：`claude plugin uninstall xiaoke-plus@xiaoke-plus`，再 `claude plugin marketplace remove xiaoke-plus`。
 
+搬資料夾：整個資料夾搬到新位置後，在新位置再雙擊一次 `install.cmd`，然後完全重開 Claude。
+安裝程式會發現 mod 還登記在舊位置，自動改登記到新位置；你的圖（`code\`）和線稿模型跟著資料夾走，不會重新下載。
+
 ### 沒裝線稿模型會怎樣
 
 工作室和 mod 都照常能用，只是：
@@ -74,6 +77,12 @@
 
 檔名加時段標籤會在那個時段優先輪到：`雨夜.evening.svg`（`morning`／`day`／`dusk`／`evening`／`late`）。
 
+## 給 AI agent
+
+- 一行指令：`python tools/xk.py convert <圖> --fx snow --apply`，最後一行固定是 `OK` 或 `ERROR …  NEXT: …`。
+- mod 附 skill `xiaoke-background`：在 Code 對話裡說「把這張圖做成背景，加雪」，agent 會自己找路徑、跑指令。
+- 完整說明（寫給較弱的模型也能照做）：[docs/AGENT.md](docs/AGENT.md)。
+
 ## 用別處做的 SVG
 
 - 放法：工作室「＋ 加入圖片」選 `.svg`，或直接放進 `code\done\`。
@@ -94,6 +103,8 @@
 | [Blender Studio 開放電影](https://studio.blender.org/films/) | CC BY | 動畫電影劇照 |
 
 厚塗、寫實照片、全身圖裡很小的臉會比較糊；向量化有上限。
+
+要用 AI 生圖再轉：照 [docs/IMAGE-PROMPTS.md](docs/IMAGE-PROMPTS.md) 的規格和提示詞範本生，最適合轉換器（也說明了 GPT 生圖為什麼不能直接出 SVG）。
 
 ## 隱私
 
@@ -120,7 +131,8 @@ time-of-day rotation stay, and a full manager for your own pictures is added.
 
 **Who it's for.** People who want a picture they already like (illustration, photo, public-domain painting, their own
 drawing) as the background, instead of asking an AI to draw an SVG from scratch, and who want the officially supported
-way to do it. Not limited to anime: flat colours, prints, posters and clean photos convert well.
+way to do it. Not limited to anime: flat colours, prints, posters and clean photos convert well. Generating the picture with an
+image AI? [docs/IMAGE-PROMPTS.md](docs/IMAGE-PROMPTS.md) has prompt templates and a spec that suits the converter.
 
 **Two parts.**
 
@@ -138,7 +150,10 @@ Python 3.10+. Only the Code tab can have a background, and it must be pure vecto
 
 **Install.** Download this repository, double-click `install.cmd`, fully restart Claude, open a Code session and type
 `/xiaoke`. Without the optional line model (86 MB) everything still works; pictures convert without the line layer,
-and the "dark lines only" mode needs no model.
+and the "dark lines only" mode needs no model. Moved the folder? Run `install.cmd` again in the new place.
+
+**For AI agents.** `python tools/xk.py convert <picture> --fx snow --apply` does the whole job and ends with an `OK` or
+`ERROR ... NEXT: ...` line; the mod ships a `xiaoke-background` skill with the same steps. See [docs/AGENT.md](docs/AGENT.md).
 
 **Commands.** `/xiaoke`, `/xiaoke <name>`, `/xiaoke studio`, `/xiaoke help`; `mine`, `builtin`, `mix`, `auto`,
 `next`, `interval`; `move`, `text`, `fit`, `align`. The interface text is in Traditional Chinese for now.

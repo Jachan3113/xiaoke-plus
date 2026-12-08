@@ -20,7 +20,8 @@ export const MY = 'my:'
 export const MINE = 'mine'
 export const MIX = 'mix'
 export const BUILTIN = 'builtin'
-export const isRotation = (mode: unknown): mode is string => mode === MINE || mode === MIX || mode === BUILTIN
+// 會照間隔換圖的模式。AUTO（依時段）也算：輪的是這個時段的圖。
+export const isRotation = (mode: unknown): mode is string => mode === MINE || mode === MIX || mode === BUILTIN || mode === AUTO
 
 export const MOVE_PREFIX = 'move:' // move:<內建 id 或 my:檔名>：往右移幾 px
 export const MOVE_STEP = 60

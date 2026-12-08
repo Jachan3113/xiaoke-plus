@@ -5,8 +5,9 @@ import { AUTO, BUILTIN, KEY, MINE, MIX, MY, S, settings, shownTitle, stem, type 
 import { waitingImages } from './gallery'
 
 export const AUTO_RULES = [
-  '自動模式依時間挑內建主題：清晨 5–9 點睡衣早餐；白天 9–16 點輪換（窗邊讀書、咖啡店、雨天，隔天換成當季的櫻花、紅葉或初雪）；',
-  '黃昏 16–19 點放學；夜晚 19–23 點檯燈夜讀（夏天隔天煙火祭，12/20–1/6 聖誕）；深夜輪換敲程式和偵探。',
+  '依時段模式只輪這個時段的圖：你標了這個時段的圖（檔名 <名字>.<時段>.svg），加上這個時段的內建主題，照輪播間隔換；進新時段馬上換。',
+  '時段：清晨 5–9、白天 9–16、黃昏 16–19、夜晚 19–23、深夜 23–5。內建：清晨睡衣早餐；白天窗邊讀書、咖啡店、雨天，隔天換成當季的櫻花、紅葉或初雪；',
+  '黃昏放學；夜晚檯燈夜讀（夏天隔天煙火祭，12/20–1/6 聖誕）；深夜敲程式和偵探。',
 ].join('')
 
 // 分級：常用、換圖方式、版面微調列在 help 和「說明」分頁；其餘只在 help <項目> 查得到。
@@ -45,7 +46,7 @@ export const HELP_TIERS: Array<{ title: string; rows: Array<[string, string]> }>
 const HELP: Record<string, string> = {
   studio: '/xiaoke studio [圖名]：開「小克工作室」（獨立視窗），加圖、裁圖、調線稿和配色、轉換、存檔，存好的圖可以直接套用到 Claude。操作方法看工作室右上角的「使用指南」。',
   switch: '/xiaoke <名字>：固定一套內建主題（afternoon、night、code、rain、snow、morning、cafe、dusk、detective、spring、festival、autumn、holiday），或你的某張圖（檔名，不用 .svg）。會記住，新對話也用。',
-  auto: '/xiaoke auto：內建主題隨時段和季節自動換。' + AUTO_RULES,
+  auto: '/xiaoke auto：依時段輪播。' + AUTO_RULES,
   mine: '/xiaoke mine：輪播你的圖。先播標了現在時段的圖（檔名 <名字>.<時段>.svg），再播沒標的。多久換一次：/xiaoke interval。',
   builtin: '/xiaoke builtin：只輪播 13 套內建主題。',
   mix: '/xiaoke mix：你的圖和內建主題一起輪播。',
@@ -81,7 +82,7 @@ export function modeText(stored: unknown, minutes: number): string {
   if (stored === MINE) return `輪播你的圖，每 ${minutes} 分鐘`
   if (stored === MIX) return `輪播你的圖和內建，每 ${minutes} 分鐘`
   if (stored === BUILTIN) return `輪播內建主題，每 ${minutes} 分鐘`
-  if (stored === AUTO) return '內建主題依時段自動換'
+  if (stored === AUTO) return `依時段輪播（這個時段的圖），每 ${minutes} 分鐘`
   return '固定'
 }
 

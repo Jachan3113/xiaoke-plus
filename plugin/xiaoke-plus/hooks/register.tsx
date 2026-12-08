@@ -1,10 +1,10 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 import { DEFAULT_VEIL, LOOKS, boxColor, findLook, shiftStyle } from './looks'
-import { parseOffset } from './schedule'
+import { localMoment, parseOffset, slotOf } from './schedule'
 import {
   AUTO, BUILTIN, CHECK_MS, KEY, LIST_PANE, MINE, MIX, MOVE_STEP, MY, S, asNumber, busy, chosen,
-  clockLine, getter, isRotation, moveOf, settings, settle, show, stem, veilOf,
+  clockLine, getter, isRotation, moveOf, offsetOf, settings, settle, show, shownTitle, stem, veilOf,
 } from './core'
 import { CUSTOM_PREFIX, customNames, nudge, redraw, rotateNow, showCustom, showKey } from './gallery'
 import { convertWaiting, makeThumbs } from './convert'
@@ -95,8 +95,13 @@ export const register: Register = on => {
     // 每 10 分鐘：自動模式看時鐘。
     $.clock.every(CHECK_MS, async () => {
       if (busy()) return
-      const choice = await chosen(get, await $.clock.now())
-      if (choice.isAuto && choice.look.id !== S.shown) await show($, choice.look)
+      // 進了新時段就馬上換（不等輪播間隔）
+      const mode = await get(KEY.look)
+      const now = await $.clock.now()
+      if (isRotation(mode) && S.rot.slot !== '' && S.rot.slot !== slotOf(localMoment(now, await offsetOf(get, now)).hour)) {
+        await rotateNow($, mode)
+        $.ui.invalidate('ui.render')
+      }
     })
     // 每 2 秒：工作室有沒有送指令過來；順便更新給工作室看的狀態。
     $.clock.every(2000, async () => {
@@ -173,7 +178,7 @@ export const register: Register = on => {
     if (is(W.next, key)) {
       const stored = await get(KEY.look)
       settle()
-      if (!isRotation(stored)) return { text: '先開輪播：/xiaoke mine、mix 或 builtin。' }
+      if (!isRotation(stored)) return { text: '先開輪播：/xiaoke mine、mix、builtin 或 auto。' }
       return done((await rotateNow($, stored)) ?? `現在：${S.shown?.replace(MY, '')}`)
     }
     if (is(W.interval, key)) {
@@ -217,17 +222,16 @@ export const register: Register = on => {
         if (offset === undefined) return { text: `「${amount}」不是時區，請寫成 +0、-5 或 +5:30。` }
         await $.store.set(KEY.tz, offset)
       }
-      const after = await chosen(get, now)
-      if (after.isAuto && after.look.id !== S.shown) await show($, after.look)
+      const mode = await get(KEY.look)
+      if (mode === AUTO) await rotateNow($, AUTO)
       return done(`${await clockLine(get, now)}。`)
     }
     if (is(W.auto, key)) {
       settle()
       await $.store.set(KEY.look, AUTO)
-      const { look } = await chosen(get, now)
-      const set = await show($, look)
-      const head = `${await clockLine(get, now)}，換成「${look.title}」。`
-      if (!set.isDrawn) return done(`${head}\n已記住自動模式，但這個視窗不畫背景：${set.reason}`)
+      const problem = await rotateNow($, AUTO)
+      const head = `${await clockLine(get, now)}，換成「${shownTitle()}」。`
+      if (problem !== undefined) return done(`${head}\n已記住依時段模式，但：${problem}`)
       return done(`${head}\n${AUTO_RULES}`)
     }
     if (is(W.convert, key)) {

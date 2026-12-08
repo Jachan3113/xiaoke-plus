@@ -174,6 +174,21 @@ test('commands answer', async ($, on) => {
   expect((await run('nope')).text).toContain('沒有叫')
 })
 
+test('by time slot: only pictures of this slot, and it keeps changing', async ($, on) => {
+  const store = new Map<string, unknown>()
+  engine(on, store, new Map(), [], [])
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const run = async (args: string) => (await $.command.run({ command: 'xiaoke', args } as any)) as any
+  await run('timezone -5') // clock 1_000_000 ms = 19:16 the evening before: the evening slot
+  expect((await run('auto')).text).toContain('夜晚')
+  const seen = new Set<string>()
+  for (let i = 0; i < 8; i++) seen.add(String((await run('next')).text).replace('現在：', ''))
+  // 雨夜回眸 is tagged evening; p7 has no tag and must not come up; built-ins are the evening ones
+  expect([...seen].every(k => ['雨夜回眸.evening.svg', 'holiday', 'night'].includes(k))).toBe(true)
+  expect(seen.has('雨夜回眸.evening.svg')).toBe(true)
+  expect(seen.size).toBeGreaterThan(1)
+})
+
 test('summary text gets a box, ordinary reply text does not', async ($, on) => {
   engine(on, new Map(), new Map(), [])
   on('ui.render', { component: 'AssistantMessage' }, ($, e) => {

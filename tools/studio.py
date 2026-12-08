@@ -22,8 +22,15 @@ job.json (all keys optional except image and out):
   "lines": {"on": true, "thr": 175, "color": "#2a2024", "fine": false},   fine: thinner lines from the picture enlarged up to 2x (thr about 215)
   "mouth": "x,y,r",                         optional, lines on: trace the mouth on its own inside this circle (fractions, like focus)
   "colors": 16, "smooth": 3, "width": 1000, "max_chars": 125000,
-  "focus": "x,y,r"                           optional face detail, as for trace.py
+  "upscale": 2,                              enlarge a small crop up to this many times before tracing
+  "round": 2,                                0 off, 2 light, 4 strong: rounder colour-block edges
+  "focus": "x,y,r",                          optional face detail, as for trace.py; with it:
+  "focus_chars": 8000, "focus_width": 820, "focus_blocks": 22000, "focus_style": "mle", "focus_line_thr": 205,
+  "fx": {"kind": "snow", "amount": 60, "color": "#ffffff", "speed": 1, "size": 1, "wind": 0,
+         "kind2": "stars", "amount2": 36, "color2": null}   animated particles (tools/fx.py lists kinds), taken off max_chars
 }
+lines also takes "share" (0.25 = up to a quarter of max_chars) and "mode" (model | both | dark).
+The easy way to make a job: tools/xk.py convert (see docs/AGENT.md).
 Names: white black cold-blue beige warm-gray night-blue dusk-purple rose forest. With --slots all/job one SVG per slot: <out stem>.<slot>.svg.
 Writes <out>, <out stem>.layout.png (window preview with sidebars, text area and 10% grid) and
 <out stem>.lines.png (the line layer alone) next to it. Relative paths are relative to the job file.

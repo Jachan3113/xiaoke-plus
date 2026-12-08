@@ -4,8 +4,8 @@ import type { EngineInterface } from 'claude-code'
 import { CLEAR_GLASS, DEFAULT_LOOK, LOOKS, textBoxes, shiftStyle, type Look } from './looks'
 import { appColors } from './appcolors'
 import type { XkTheme } from './appcolors'
-import { localMoment, pickRotation, slotOf, tagOf } from './schedule'
-import { BUILTIN, KEY, MAX_SVG, MIX, MY, S, folderDir, getter, offsetOf, setTheme, show, stem, veilOf, MOVE_PREFIX, moveOf } from './core'
+import { candidates, localMoment, pickRotation, slotOf, tagOf } from './schedule'
+import { AUTO, BUILTIN, KEY, MAX_SVG, MIX, MY, S, folderDir, getter, offsetOf, setTheme, show, stem, veilOf, MOVE_PREFIX, moveOf } from './core'
 
 export const CUSTOM_PREFIX = 'xkc-'
 export const IMAGE_EXT = /\.(png|jpe?g|webp)$/i
@@ -270,19 +270,27 @@ export async function showKey($: EngineInterface, key: string): Promise<string |
 }
 
 export async function rotateNow($: EngineInterface, mode: string): Promise<string | undefined> {
+  const now = await $.clock.now()
+  const moment = localMoment(now, await offsetOf(getter($), now))
+  const slot = slotOf(moment.hour)
   const names = mode === BUILTIN ? [] : await customNames($)
   const pool: Array<{ key: string; custom?: string; id?: string; tag?: ReturnType<typeof tagOf>['tag'] }> = names.map(n => ({
     key: MY + n,
     custom: n,
     tag: tagOf(n).tag,
   }))
+  if (mode === AUTO) {
+    // 依時段：只放這個時段的圖（標了這個時段的你的圖＋這個時段的內建主題），照間隔輪。
+    const mine = pool.filter(p => p.tag === slot)
+    pool.length = 0
+    pool.push(...mine)
+    for (const id of new Set(candidates(moment))) if (LOOKS[id] !== undefined) pool.push({ key: id, id, tag: slot })
+  }
   if (mode === MIX || mode === BUILTIN) {
     for (const id of Object.keys(LOOKS)) pool.push({ key: id, id })
   }
   if (pool.length === 0) return '還沒有圖。用 /xiaoke studio 開工作室加圖，或把 png、jpg、webp 丟進 code 資料夾後打 /xiaoke convert。'
-  // 現在是哪個時段：先輪完標了這個時段的圖，再輪沒標的，再回來（見 schedule.ts pickRotation）。
-  const now = await $.clock.now()
-  const slot = slotOf(localMoment(now, await offsetOf(getter($), now)).hour)
+  // 先輪完標了這個時段的圖，再輪沒標的，再回來（見 schedule.ts pickRotation）。
   const next = pickRotation(pool, slot, S.rot, S.shown)
   if (next === undefined) return '沒有可以輪播的圖。'
   S.rot = next.rot
