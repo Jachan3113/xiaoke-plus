@@ -191,8 +191,8 @@ def default_job(W, image_path, side, lines, fxs):
         "textarea": {"x0": (sbl + 20) / ww, "x1": (ww - sbr - 20) / ww}, "x": 300,
         "fade": {"l": 0, "r": 0, "t": 0, "b": 0}, "blur": {"l": 0, "r": 0, "t": 0, "b": 0}, "blur_strength": 0.5,
         "bg": {"left": edge_colour(img, "left"), "right": edge_colour(img, "right")},
-        "lines": {"on": lines, "share": 0.25, "thr": 172, "color": "#3e352d", "fine": True, "mode": "model"},
-        "colors": 16, "smooth": 3, "width": 950, "max_chars": 125000, "upscale": 2,
+        "lines": {"on": lines, "share": 0.25, "thr": 172, "color": "#1e1e1e", "fine": True, "mode": "model"},
+        "colors": 16, "smooth": 3, "width": 1100, "max_chars": 125000, "upscale": 2,
         "theme": {"on": True, "mode": "auto", "accent": None},
         "follow": {"face": {"x": 0.5, "y": 0.3}, "side": side, "split": 0.82 if side == "right" else 0.18, "soft": 0.41},
     }
