@@ -10,6 +10,8 @@
 
 ![Code 分頁換上內建「秋日·紅葉」，楓葉動態效果和逐段文字底色](docs/screens/code-tab.png)
 
+![/xiaoke 背景視窗：深夜·偵探推理主題，右邊是內建主題的縮圖卡片](docs/screens/pane.png)
+
 ![小克工作室：選圖、構圖、線稿、轉換、存檔](docs/screens/studio.png)
 
 > 本專案是 [bananaeat/xiaoke-look](https://github.com/bananaeat/xiaoke-look)（MIT）的延伸改作：
@@ -130,7 +132,7 @@
 **Manage the Code tab background of the Claude desktop app with your own pictures, through the official mod API.**
 No patched app files and no screen capture, so it keeps working across Claude updates.
 
-Screenshots are at the top of this page: the Code tab with the built-in autumn look, and Xiaoke Studio.
+Screenshots are at the top of this page: the Code tab with the built-in autumn look, the `/xiaoke` picture pane, and Xiaoke Studio.
 
 Built on [bananaeat/xiaoke-look](https://github.com/bananaeat/xiaoke-look) (MIT): its 13 Claude-chan looks and
 time-of-day rotation stay, and a full manager for your own pictures is added.
