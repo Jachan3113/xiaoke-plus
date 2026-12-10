@@ -12,6 +12,10 @@
 
 ![/xiaoke 背景視窗：深夜·偵探推理主題，右邊是內建主題的縮圖卡片](docs/screens/pane.png)
 
+![用自己的圖：「暖光捧茶」轉成向量背景，加上光點效果](docs/screens/own-picture.png)
+
+<sub>上圖原圖：[ZipZipPipe](https://www.bilibili.com/opus/1239937623660691478)，經作者同意，簡化重繪後轉換作為示範；著作權歸原作者。</sub>
+
 ![小克工作室：選圖、構圖、線稿、轉換、存檔](docs/screens/studio.png)
 
 > 本專案是 [bananaeat/xiaoke-look](https://github.com/bananaeat/xiaoke-look)（MIT）的延伸改作：
@@ -132,7 +136,8 @@
 **Manage the Code tab background of the Claude desktop app with your own pictures, through the official mod API.**
 No patched app files and no screen capture, so it keeps working across Claude updates.
 
-Screenshots are at the top of this page: the Code tab with the built-in autumn look, the `/xiaoke` picture pane, and Xiaoke Studio.
+Screenshots are at the top of this page: the Code tab with the built-in autumn look, the `/xiaoke` picture pane, one of the user's own pictures converted (original by
+[ZipZipPipe](https://www.bilibili.com/opus/1239937623660691478), used with permission), and Xiaoke Studio.
 
 Built on [bananaeat/xiaoke-look](https://github.com/bananaeat/xiaoke-look) (MIT): its 13 Claude-chan looks and
 time-of-day rotation stay, and a full manager for your own pictures is added.
