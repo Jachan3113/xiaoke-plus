@@ -12,10 +12,10 @@
 | 畫風 | 賽璐璐平塗、動畫截圖風、扁平插畫、版畫、海報 | 色塊分明才不會碎 |
 | 輪廓線 | 清楚的深色線 | 線稿層抓得乾淨 |
 | 陰影 | 1–2 階，硬邊 | 漸層會被切成很多條色帶 |
-| 顏色 | 主要色 12–16 種以內、大面積 | 轉換預設 16 色 |
-| 主色 | **4 種以內**（例：橘髮、白衣、黑、奶油色背景） | 實測最乾淨的幾張都是這樣；主色一多，每種顏色分到的色階就少，臉最先糊 |
+| 顏色 | 全圖 12–16 種以內、大面積 | 轉換後的總色數，預設 16 色；同一主色的亮面、暗面各算一種 |
+| 主色 | **4 種以內**（例：橘髮、白衣、黑、奶油色背景）：畫面上大面積的顏色，和上一列的總色數不衝突 | 實測最乾淨的幾張都是這樣；主色一多，每種顏色分到的色階就少，臉最先糊 |
 | 人數 | **1 個人** | 兩個人臉都變小、互相搶色，實測第二個人的臉最容易被洗掉 |
-| 臉 | 半身或胸像；臉寬至少占圖寬 1/8 | 全身圖裡的小臉會糊（向量化最大的弱點） |
+| 臉 | 半身或胸像；臉寬至少占圖寬 1/8。要全身也行：人物撐滿畫面高度（頭頂、鞋底貼近邊緣），用 2:3 直圖，兩隻眼睛都要露出來 | 全身圖裡的小臉會糊（向量化最大的弱點）；被瀏海陰影蓋住的那隻眼最先消失 |
 | 構圖 | 主角放在畫面**右側** 1/3（或左側，轉換時選 `--side left`） | 中間是文字欄，會蓋住主角 |
 | 另一側 | 背景單純、接近單色 | 背景會用圖邊緣的顏色延伸，接縫才不明顯 |
 | 四邊 | 不要放重要的東西 | 邊緣可能被裁掉或淡化 |
@@ -39,20 +39,25 @@
 
 ```
 Flat cel-shaded anime illustration, clean bold dark outlines, two-tone hard-edged shading,
-limited palette of about 12 colors, large flat color areas, no gradients, no texture, no noise.
-Upper-body portrait of [character description], face large and clearly drawn,
+limited palette of about 12 colors, at most 4 dominant colors, large flat color areas, no gradients, no texture, no noise.
+A single character only. Upper-body portrait of [character description], face large and clearly drawn,
+both eyes fully visible (no hair or hair shadow over the eyes),
 placed on the right third of the frame, looking slightly toward the left.
 The left side is a simple, calm background of [scene], fading into an almost solid [color] area.
 Soft even lighting, [morning / afternoon / evening / night].
-16:10 landscape, high resolution. No text, no signature, no watermark, no falling particles.
+16:10 landscape, high resolution. No text, no signature, no watermark, no falling particles, no blush.
 ```
+
+要全身（留腿）：把 `Upper-body portrait of` 換成 `Full-body shot of`，並把最後一行換成
+`The figure fills the whole height of the frame, head near the top edge and shoes near the bottom edge. 2:3 portrait, high resolution.`
+臉會比半身小，轉換時記得在工作室點臉。
 
 ### 2. 非二次元（海報、版畫、扁平插畫）
 
 ```
 Flat vector-style poster illustration, [subject], bold simple shapes, clean outlines,
-limited palette of about 10 colors, large flat color areas, no gradients, no texture.
-The main subject sits on the right third; the left side is open sky or a plain wall in [color].
+limited palette of about 10 colors, at most 4 dominant colors, large flat color areas, no gradients, no texture.
+One main subject only. The main subject sits on the right third; the left side is open sky or a plain wall in [color].
 16:10 landscape, high resolution, no text, no watermark.
 ```
 
@@ -62,7 +67,7 @@ The main subject sits on the right third; the left side is open sky or a plain w
 
 ```
 Flat cel-shaded anime background art of [place], clean outlines, two-tone shading,
-large flat color areas, limited palette, no gradients, no texture, no people.
+large flat color areas, limited palette with at most 4 dominant colors, no gradients, no texture, no people.
 Calm, uncluttered composition; the left half is mostly sky or water in [color].
 16:10 landscape, high resolution, no text.
 ```
@@ -74,9 +79,9 @@ Calm, uncluttered composition; the left half is mostly sky or water in [color].
 
 ```
 請參考這張圖 簡化出一張新圖，最終圖中姿態儀態要看起來一模一樣，最重要的是簡化雜色塊，輸出 PNG：
-角色：[外型：髮型髮色、眼睛、髮飾、服裝]，[動作和所在位置]，[表情]。
+角色：只畫 1 個人。[外型：髮型髮色、眼睛、髮飾、服裝]，[動作和所在位置]，[表情]；兩隻眼睛都要清楚，瀏海和陰影不要蓋到眼睛。
 構圖：鏡頭角度不變，視線和人物姿態不要變，圖片長寬不變，天氣、時節時間不變；背景簡化為大色塊不帶黑邊，但不失原物。
-畫風：平塗風，清楚的深色輪廓線，白色上的線加粗，色塊加大用於轉換 svg，陰影只用 1–2 階硬邊，顏色控制在 16 種左右的大色塊；
+畫風：平塗風，清楚的深色輪廓線，白色上的線加粗，色塊加大用於轉換 svg，陰影只用 1–2 階硬邊，顏色控制在 16 種左右的大色塊，大面積的主色不超過 4 種；
 禁止：
 不要腮紅！
 不要水面反光細節、不要散景光點、不要漂浮的花瓣、不要漸層光暈、不要顆粒質感、不要文字或浮水印、不要天氣造成的背景雜物。
@@ -123,9 +128,10 @@ lens flare, depth of field, bokeh, tiny face, crowd, lace, intricate patterns, t
 line layer, so pictures that already look like flat cel-shaded illustrations convert best.
 
 **Spec.**
-- **Style:** flat cel shading, clean dark outlines, one or two hard-edged shading steps, about 12–16 main colours in large
-  areas.
-- **Face:** upper body, the face at least 1/8 of the picture's width; small faces in full-body shots blur.
+- **Style:** flat cel shading, clean dark outlines, one or two hard-edged shading steps, about 12–16 colours in total in large
+  areas (the converter's count; light and dark of one hue count separately).
+- **Face:** upper body, the face at least 1/8 of the picture's width; small faces in full-body shots blur. Full body
+  works if the figure fills the whole height (2:3 portrait) and both eyes are visible.
 - **Composition:** the subject on the right third (or the left, then `--side left`); the other side simple and nearly
   one colour.
 - **Edges:** nothing important near the edges.
@@ -140,11 +146,14 @@ line layer, so pictures that already look like flat cel-shaded illustrations con
 
 ```
 Flat cel-shaded anime illustration, clean bold dark outlines, two-tone hard-edged shading,
-limited palette of about 12 colors, large flat color areas, no gradients, no texture, no noise.
-Upper-body portrait of [character], face large and clearly drawn, placed on the right third of the frame.
+limited palette of about 12 colors, at most 4 dominant colors, large flat color areas, no gradients, no texture, no noise.
+A single character only. Upper-body portrait of [character], face large and clearly drawn, both eyes fully visible,
+placed on the right third of the frame.
 The left side is a simple, calm background of [scene], fading into an almost solid [color] area.
-16:10 landscape, high resolution. No text, no watermark, no falling particles.
+16:10 landscape, high resolution. No text, no watermark, no falling particles, no blush.
 ```
+
+For a full-body picture: `Full-body shot of [character]`, the figure filling the whole height, 2:3 portrait.
 
 **Simplifying a picture you already have** (the most useful one): upload it and paste this every round; if one round
 is not clean enough, upload the result and paste it again. Only for pictures you have the right to use.
@@ -152,10 +161,10 @@ is not clean enough, upload the result and paste it again. Only for pictures you
 ```
 Redraw this picture in a simplified form. The pose, posture, camera angle, gaze, aspect ratio, weather and time of day
 must stay exactly the same. The main goal is to remove noisy small colour patches. Output PNG.
-Character: [looks, clothes], [action and place], [expression].
+Character: one person only; [looks, clothes], [action and place], [expression]; both eyes clearly visible.
 Background: simplified into large colour areas without dark outlines, but keep every object.
 Style: flat shading, clear dark outlines, thicker lines on white areas, large colour areas for SVG conversion,
-1-2 hard-edged shading steps, about 16 colours.
+1-2 hard-edged shading steps, about 16 colours, at most 4 dominant colours.
 Do not: blush; water reflections; bokeh; floating petals; gradient glow; grain; text or watermark; weather clutter.
 High resolution.
 ```
